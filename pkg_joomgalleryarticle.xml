@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+	<name>PKG_JOOMGALLERYARTICLE</name>
+	<packagename>joomgalleryarticle</packagename>
+	<author>Tazzios</author>
+	<authorUrl>https://github.com/Tazzios</authorUrl>
+	<packager>Tazzios</packager>
+	<packagerurl>https://github.com/Tazzios</packagerurl>
+	<creationDate>December 2026</creationDate>
+	<copyright>(C) 2026 Tazzios</copyright>
+	<license>GNU General Public License version 2 or later</license>
+	<version>1.0.0</version>
+	<description>PKG_JOOMGALLERYARTICLE_XML_DESCRIPTION</description>
+	<blockChildUninstall>true</blockChildUninstall>
+	<scriptfile>script.php</scriptfile>
+	<files folder="packages">
+		<!-- The form field first: the other two do not depend on it, but it is the base -->
+		<file type="plugin" id="joommediaformfield" group="system">plg_system_joommediaformfield.zip</file>
+		<file type="plugin" id="joomgallery" group="content">plg_content_joomgallery.zip</file>
+		<file type="plugin" id="joombu" group="editors-xtd">plg_editors-xtd_joombu.zip</file>
+	</files>
+	<languages folder="language">
+		<language tag="en-GB">en-GB/pkg_joomgalleryarticle.sys.ini</language>
+		<language tag="nl-NL">nl-NL/pkg_joomgalleryarticle.sys.ini</language>
+	</languages>
+	<changelogurl>https://raw.githubusercontent.com/Tazzios/JoomGallery-Article-Package/main/changelog.xml</changelogurl>
+	<updateservers>
+		<server type="extension" priority="1" name="JoomGallery Article Package">https://raw.githubusercontent.com/Tazzios/JoomGallery-Article-Package/main/updates.xml</server>
+	</updateservers>
+</extension>

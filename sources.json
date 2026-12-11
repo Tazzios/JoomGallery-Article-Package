@@ -1,0 +1,31 @@
+{
+  "components": [
+    {
+      "name": "JoomGallery Media Form Field",
+      "type": "plugin",
+      "group": "system",
+      "element": "joommediaformfield",
+      "repo": "Tazzios/JoomMediaFormField",
+      "asset": "^plg_system_joommediaformfield_.*\\.zip$",
+      "file": "plg_system_joommediaformfield.zip"
+    },
+    {
+      "name": "JoomGallery content plugin",
+      "type": "plugin",
+      "group": "content",
+      "element": "joomgallery",
+      "repo": "Tazzios/JoomGalleryPlugin",
+      "asset": "^plg_content_joomgallery_.*\\.zip$",
+      "file": "plg_content_joomgallery.zip"
+    },
+    {
+      "name": "JoomBu editor button",
+      "type": "plugin",
+      "group": "editors-xtd",
+      "element": "joombu",
+      "repo": "Tazzios/JoomBu",
+      "asset": "^plg_editors-xtd_joombu_.*\\.zip$",
+      "file": "plg_editors-xtd_joombu.zip"
+    }
+  ]
+}
