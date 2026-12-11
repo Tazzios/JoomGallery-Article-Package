@@ -21,6 +21,18 @@
     <language tag="en-GB">en-GB/plg_system_joommediaformfield.sys.ini</language>
     <language tag="nl-NL">nl-NL/plg_system_joommediaformfield.ini</language>
     <language tag="nl-NL">nl-NL/plg_system_joommediaformfield.sys.ini</language>
+    <language tag="de-DE">de-DE/plg_system_joommediaformfield.ini</language>
+    <language tag="de-DE">de-DE/plg_system_joommediaformfield.sys.ini</language>
+    <language tag="fr-FR">fr-FR/plg_system_joommediaformfield.ini</language>
+    <language tag="fr-FR">fr-FR/plg_system_joommediaformfield.sys.ini</language>
+    <language tag="it-IT">it-IT/plg_system_joommediaformfield.ini</language>
+    <language tag="it-IT">it-IT/plg_system_joommediaformfield.sys.ini</language>
+    <language tag="pl-PL">pl-PL/plg_system_joommediaformfield.ini</language>
+    <language tag="pl-PL">pl-PL/plg_system_joommediaformfield.sys.ini</language>
+    <language tag="sv-SE">sv-SE/plg_system_joommediaformfield.ini</language>
+    <language tag="sv-SE">sv-SE/plg_system_joommediaformfield.sys.ini</language>
+    <language tag="fa-IR">fa-IR/plg_system_joommediaformfield.ini</language>
+    <language tag="fa-IR">fa-IR/plg_system_joommediaformfield.sys.ini</language>
   </languages>
   <config>
     <fields name="params">

@@ -22,6 +22,12 @@
 	<languages folder="language">
 		<language tag="en-GB">en-GB/pkg_joomgalleryarticle.sys.ini</language>
 		<language tag="nl-NL">nl-NL/pkg_joomgalleryarticle.sys.ini</language>
+		<language tag="de-DE">de-DE/pkg_joomgalleryarticle.sys.ini</language>
+		<language tag="fr-FR">fr-FR/pkg_joomgalleryarticle.sys.ini</language>
+		<language tag="it-IT">it-IT/pkg_joomgalleryarticle.sys.ini</language>
+		<language tag="pl-PL">pl-PL/pkg_joomgalleryarticle.sys.ini</language>
+		<language tag="sv-SE">sv-SE/pkg_joomgalleryarticle.sys.ini</language>
+		<language tag="fa-IR">fa-IR/pkg_joomgalleryarticle.sys.ini</language>
 	</languages>
 	<changelogurl>https://raw.githubusercontent.com/Tazzios/JoomGallery-Article-Package/main/changelog.xml</changelogurl>
 	<updateservers>
