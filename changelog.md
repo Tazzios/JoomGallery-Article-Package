@@ -2,7 +2,7 @@ v1.0.0 December 2026
 New: Editor button: insert several images or categories at once, as a JoomGallery 4 tag or as an article image, with size, alignment, width, height, link and caption  
 New: Editor button: category tag with subcategories, several categories, sort, dir, top, shuffle, limit, columns and image type  
 New: Editor button: link around the selected text, own image types of JoomGallery, remembered filter, settings in tabs  
-New: Content plugin: category tag options subcats, sort, dir, top, shuffle, limit and type, and several categories in one tag,   
+New: Content plugin: category tag options subcats, sort, dir, top, shuffle, limit and type, and several categories in one tag  
 New: Content plugin: image tag options width and height, and own image types of JoomGallery (an unknown type gives detail)  
 New: Translations of the three plugins in German, French, Italian, Polish, Swedish and Persian (and English and Dutch)  
 Fixed: Content plugin: image titles are escaped in the alt text  

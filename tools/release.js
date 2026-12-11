@@ -122,7 +122,7 @@ function releaseNotes(text, version) {
     ...items,
     '',
     '### Installation',
-    `Install **${packageZipName(version)}** via System, Install, Extensions. It contains the JoomGallery editor button, the JoomGallery content plugin and the JoomGallery media form field, needs JoomGallery 4 and enables the three plugins. It updates the separately installed plugins.`,
+    `Install **${packageZipName(version)}** via System, Install, Extensions. It contains the JoomGallery editor button, the JoomGallery content plugin and the JoomGallery media form field, needs JoomGallery 4 and enables the three plugins.`,
     '',
   ].join('\n');
 }
