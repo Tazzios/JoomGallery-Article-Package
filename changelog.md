@@ -4,30 +4,16 @@ New: The package needs JoomGallery 4, Joomla 5 or 6 and PHP 8.1 or newer and ena
 Changed: The three plugins have the version of the package and no update server of their own. Updates come through the package  
 Changed: The three plugins use the namespace Tazzios\Plugin\<Group>\<Name>, author Tazzios and the license GPL version 3 or later  
 Changed: Editor button: it is called JoomGallery now (plugin editors-xtd/joomgallery, language keys PLG_EDITORSXTD_JOOMGALLERY_*). Remove the old JoomBu plugin (editors-xtd/joombu) by hand after installing the package  
-New: Editor button: select several images or categories at once and insert them in one go  
-New: Editor button: image size and alignment chosen in a bar below the list, also in the plugin settings  
-New: Editor button: insert images as a JoomGallery 4 tag or as an article image, with alignment, width and height (a number is pixels, px % em rem vw vh also work), link on/off and caption  
-New: Editor button: insert a category tag with subcategories, several categories, sorting, direction, top, shuffle, limit, columns and image type  
-New: Editor button: insert a link to an image or category around the selected editor text  
-New: Editor button: image types are read from the JoomGallery settings, so own image types can be used  
-New: Editor button: remember the filter of the image list while editing an article (setting)  
-New: Editor button: plugin settings in tabs for images and categories, with default selection settings for categories  
-New: Editor button: complete language files for en-GB, nl-NL, de-DE, fr-FR, it-IT, pl-PL, sv-SE and fa-IR  
+New: Editor button: insert several images or categories at once, as a JoomGallery 4 tag or as an article image, with size, alignment, width, height, link and caption  
+New: Editor button: category tag with subcategories, several categories, sort, dir, top, shuffle, limit, columns and image type  
+New: Editor button: link around the selected text, own image types of JoomGallery, remembered filter, settings in tabs, 8 languages  
 Changed: Editor button: the No image and No category buttons are hidden in the dialog  
+New: Content plugin: category tag options subcats, sort, dir, top, shuffle, limit and type, and several categories in one tag, {joomgallerycat:3,5,7}  
+New: Content plugin: image tag options width and height, and own image types of JoomGallery (an unknown type gives detail)  
 New: Content plugin: translations in German, French, Italian, Polish, Swedish and Persian  
-New: Content plugin: several categories in one tag, {joomgallerycat:3,5,7}  
-New: Content plugin: category tag option subcats=1 includes the images of all subcategories  
-New: Content plugin: category tag options sort (ordering, title, date, created, id, hits, downloads, random) and dir (asc, desc)  
-New: Content plugin: category tag options top (first X of the sorted list) and shuffle, limit shows Y of them  
-New: Content plugin: category tag option type (thumbnail, detail, original or an own image type of JoomGallery)  
-New: Content plugin: image tag options width and height  
-Changed: Content plugin: own image types of JoomGallery also work in the image tag, an unknown type gives detail  
 Fixed: Content plugin: image titles are escaped in the alt text  
-Fixed: Content plugin: sort, top and limit work on all images of the category, not only on the first page that JoomGallery loads  
-New: Media form field: button "Choose from JoomGallery" next to Select in the Intro Image and Full Article Image fields, backend and frontend editing  
-New: Media form field: uses the image picker of JoomGallery (thumbnails, search, category filter, pages)  
-New: Media form field: the chosen image goes into the core media field with width and height, so preview and output keep working  
-New: Media form field: option for the image type: detail (default), original or thumbnail  
+Fixed: Content plugin: sort, top and limit work on all images of the category, not only on the first page  
+New: Media form field: button "Choose from JoomGallery" in the Intro Image and Full Article Image fields (backend and frontend), with the JoomGallery image picker and an image type option  
 New: Media form field: English and Dutch language files  
 Removed: Media form field: override of the Joomla 3 core media field  
 
