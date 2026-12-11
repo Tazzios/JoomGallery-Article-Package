@@ -5,10 +5,10 @@
 	<author>Tazzios</author>
 	<authorUrl>https://github.com/Tazzios</authorUrl>
 	<packager>Tazzios</packager>
-	<packagerurl>https://github.com/Tazzios</packagerurl>
+	<packagerurl>https://github.com/Tazzios/JoomGallery-Article-Package</packagerurl>
 	<creationDate>December 2026</creationDate>
-	<copyright>(C) 2026 Tazzios</copyright>
-	<license>GNU General Public License version 2 or later</license>
+	<copyright>Copyright (C) 2026 Tazzios. All rights reserved.</copyright>
+	<license>GNU General Public License version 3 or later</license>
 	<version>5.0.0</version>
 	<description>PKG_JOOMGALLERYARTICLE_XML_DESCRIPTION</description>
 	<blockChildUninstall>true</blockChildUninstall>

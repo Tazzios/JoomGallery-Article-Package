@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="plugin" group="system" method="upgrade">
   <name>plg_system_joommediaformfield</name>
-  <author>JoomGallery::ProjectTeam</author>
+  <author>Tazzios</author>
   <creationDate>December 2026</creationDate>
-  <copyright>Copyright (C) 2016 - 2026 JoomGallery::ProjectTeam</copyright>
-  <license>GNU General Public License version 2 or later; see LICENSE</license>
-  <authorEmail>team@joomgallery.net</authorEmail>
-  <authorUrl>www.joomgallery.net</authorUrl>
+  <copyright>Copyright (C) 2016 - 2026 JoomGallery::ProjectTeam; Tazzios. All rights reserved.</copyright>
+  <license>GNU General Public License version 3 or later</license>
+  <authorUrl>https://github.com/Tazzios</authorUrl>
   <version>5.0.0</version>
   <description>PLG_SYSTEM_JOOMMEDIAFORMFIELD_XML_DESCRIPTION</description>
   <namespace path="src">Tazzios\Plugin\System\Joomgallerymediafield</namespace>

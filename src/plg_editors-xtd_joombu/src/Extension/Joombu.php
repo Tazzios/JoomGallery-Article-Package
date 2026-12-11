@@ -2,8 +2,8 @@
 /**
  * JoomGallery Editor Button Plugin 'JoomBu'
  *
- * @copyright  2011 - 2026 JoomGallery::ProjectTeam
- * @license    GNU General Public License version 2 or later
+ * @copyright  2011 - 2026 JoomGallery::ProjectTeam; Tazzios
+ * @license    GNU General Public License version 3 or later; see LICENSE
  */
 
 namespace Tazzios\Plugin\EditorsXtd\Joomgallery\Extension;

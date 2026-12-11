@@ -3,7 +3,7 @@
 /**
  * @package     Joomla.Plugin
  * @subpackage  Content.joomgallery
- * @license     GNU General Public License version 3 or later
+ * @license     GNU General Public License version 3 or later; see LICENSE
  */
 
 \defined('_JEXEC') || die;

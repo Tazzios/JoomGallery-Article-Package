@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="plugin" group="editors-xtd" method="upgrade">
   <name>PLG_JOOMBU</name>
-  <author>JoomGallery::ProjectTeam</author>
+  <author>Tazzios</author>
   <creationDate>December 2026</creationDate>
-  <copyright>Copyright (C) 2011 - 2026 JoomGallery::ProjectTeam. All rights reserved.</copyright>
-  <license>http://www.gnu.org/licenses/gpl-2.0.html GNU/GPL</license>
-  <authorEmail>team@joomgalleryfriends.net</authorEmail>
-  <authorUrl>www.joomgalleryfriends.net</authorUrl>
+  <copyright>Copyright (C) 2011 - 2026 JoomGallery::ProjectTeam; Tazzios. All rights reserved.</copyright>
+  <license>GNU General Public License version 3 or later</license>
+  <authorUrl>https://github.com/Tazzios</authorUrl>
   <version>5.0.0</version>
   <description>PLG_JOOMBU_DESC</description>
   <namespace path="src">Tazzios\Plugin\EditorsXtd\Joomgallery</namespace>

@@ -2,8 +2,8 @@
 
 /**
  * @package    JoomGallery Article Package
- * @copyright  2026 Tazzios
- * @license    GNU General Public License version 2 or later; see LICENSE
+ * @copyright  Copyright (C) 2026 Tazzios
+ * @license    GNU General Public License version 3 or later; see LICENSE
  */
 
 // phpcs:disable PSR1.Files.SideEffects

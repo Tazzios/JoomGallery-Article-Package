@@ -3,11 +3,10 @@
     <name>PLG_CONTENT_JOOMGALLERY</name>
     <version>5.0.0</version>
     <description>PLG_CONTENT_JOOMGALLERY_DESC</description>
-    <author>JoomGallery::ProjectTeam</author>
-    <authorEmail>team@joomgalleryfriends.net</authorEmail>
-    <authorUrl>https://www.joomgalleryfriends.net/</authorUrl>
+    <author>Tazzios</author>
+    <authorUrl>https://github.com/Tazzios</authorUrl>
     <creationDate>December 2026</creationDate>
-    <copyright>(C) 2024 JoomGallery::ProjectTeam</copyright>
+    <copyright>Copyright (C) 2024 - 2026 JoomGallery::ProjectTeam; Tazzios. All rights reserved.</copyright>
     <license>GNU General Public License version 3 or later</license>
     <namespace path="src">Tazzios\Plugin\Content\Joomgallery</namespace>
     <files>

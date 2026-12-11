@@ -2,8 +2,8 @@
  * @package     JoomGallery.Plugin
  * @subpackage  System.JoomMediaFormField
  *
- * @copyright   (C) 2016 - 2026 JoomGallery::ProjectTeam
- * @license     GNU General Public License version 2 or later; see LICENSE
+ * @copyright   (C) 2016 - 2026 JoomGallery::ProjectTeam; Tazzios
+ * @license     GNU General Public License version 3 or later; see LICENSE
  *
  * Opens the JoomGallery image picker for a media field and writes the
  * path of the chosen image into that field.
