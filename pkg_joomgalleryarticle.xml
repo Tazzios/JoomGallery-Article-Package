@@ -17,7 +17,7 @@
 		<!-- The form field first: the other two do not depend on it, but it is the base -->
 		<file type="plugin" id="joommediaformfield" group="system">plg_system_joommediaformfield.zip</file>
 		<file type="plugin" id="joomgallery" group="content">plg_content_joomgallery.zip</file>
-		<file type="plugin" id="joombu" group="editors-xtd">plg_editors-xtd_joombu.zip</file>
+		<file type="plugin" id="joomgallery" group="editors-xtd">plg_editors-xtd_joomgallery.zip</file>
 	</files>
 	<languages folder="language">
 		<language tag="en-GB">en-GB/pkg_joomgalleryarticle.sys.ini</language>

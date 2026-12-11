@@ -4,7 +4,7 @@ One Joomla package (`pkg_joomgalleryarticle`) for using [JoomGallery](https://ww
 
 | Plugin | Folder |
 | --- | --- |
-| JoomBu editor button (`editors-xtd/joombu`) | `src/plg_editors-xtd_joombu` |
+| JoomGallery editor button (`editors-xtd/joomgallery`) | `src/plg_editors-xtd_joomgallery` |
 | JoomGallery content plugin (`content/joomgallery`) | `src/plg_content_joomgallery` |
 | JoomGallery media form field (`system/joommediaformfield`) | `src/plg_system_joommediaformfield` |
 

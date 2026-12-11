@@ -202,7 +202,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                         $linked = !isset($opts['nolink']) && ($opts['linked'] ?? '1') !== '0';
                         $floatfig = ($opts['float'] ?? '1') !== '0';
                         $align = $opts['align'] ?? '';
-                        // JoomBu writes type=image for the detail size
+                        // The editor button writes type=image for the detail size
 
                         if (isset($opts['type'])) $type = self::normalizeType($opts['type'], $type, $this->imageTypes());
 

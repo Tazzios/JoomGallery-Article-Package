@@ -2,7 +2,7 @@ name: Release
 
 # Started by hand from the Actions tab with a version, for example 1.0.0.
 # Sets that version in the package and plugin manifests, turns "Unreleased" in changelog.md into
-# the release notes, builds pkg_joomgalleryarticle-<version>.zip from src/ (JoomBu editor button,
+# the release notes, builds pkg_joomgalleryarticle-<version>.zip from src/ (JoomGallery editor button,
 # the content plugin and the media form field) and publishes a GitHub release with it.
 #
 # Existing installs are NOT offered the update yet. Check the release first,

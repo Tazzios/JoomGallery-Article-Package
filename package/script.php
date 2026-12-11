@@ -29,7 +29,7 @@ return new class () implements InstallerScriptInterface {
     private const PLUGINS = [
         ['system', 'joommediaformfield'],
         ['content', 'joomgallery'],
-        ['editors-xtd', 'joombu'],
+        ['editors-xtd', 'joomgallery'],
     ];
 
     public function install(InstallerAdapter $adapter): bool

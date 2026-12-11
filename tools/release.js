@@ -2,7 +2,7 @@
 'use strict';
 
 /*
- * Release helper for the "JoomGallery Article Package" (JoomBu editor button,
+ * Release helper for the "JoomGallery Article Package" (JoomGallery editor button,
  * JoomGallery content plugin, JoomGallery media form field).
  *
  *   node tools/release.js prepare 1.0.0
@@ -33,7 +33,7 @@ const REPO = process.env.GITHUB_REPOSITORY || 'Tazzios/JoomGallery-Article-Packa
 const SOURCES = JSON.parse(fs.readFileSync(path.join(ROOT, 'components.json'), 'utf8')).components;
 const MANIFESTS = {
   package: 'pkg_joomgalleryarticle.xml',
-  ...Object.fromEntries(SOURCES.map((c) => [c.element, `src/${c.dir}/${c.element}.xml`])),
+  ...Object.fromEntries(SOURCES.map((c) => [c.dir, `src/${c.dir}/${c.element}.xml`])),
 };
 const CHANGELOG_URL = `https://raw.githubusercontent.com/${REPO}/main/changelog.xml`;
 // Joomla versions that are offered the update (regular expression on the Joomla version).
@@ -122,7 +122,7 @@ function releaseNotes(text, version) {
     ...items,
     '',
     '### Installation',
-    `Install **${packageZipName(version)}** via System, Install, Extensions. It contains the JoomBu editor button, the JoomGallery content plugin and the JoomGallery media form field, needs JoomGallery 4 and enables the three plugins. It updates the separately installed plugins.`,
+    `Install **${packageZipName(version)}** via System, Install, Extensions. It contains the JoomGallery editor button, the JoomGallery content plugin and the JoomGallery media form field, needs JoomGallery 4 and enables the three plugins. It updates the separately installed plugins.`,
     '',
   ].join('\n');
 }
