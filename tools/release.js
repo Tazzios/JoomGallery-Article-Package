@@ -248,7 +248,7 @@ function updateEntry(target, version, sha256) {
     ...(target.folder ? [`\t\t<folder>${target.folder}</folder>`] : []),
     '\t\t<client>site</client>',
     `\t\t<version>${version}</version>`,
-    `\t\t<infourl title="Release notes">https://github.com/${REPO}/releases/tag/v${version}</infourl>`,
+    `\t\t<infourl title="Documentation">https://github.com/${REPO}/wiki</infourl>`,
     // Joomla 4+ shows a Changelog button in the update list from this, also on
     // sites whose installed version has no <changelogurl> in its manifest yet.
     `\t\t<changelogurl>${CHANGELOG_URL}</changelogurl>`,
@@ -260,7 +260,7 @@ function updateEntry(target, version, sha256) {
     '\t\t\t<tag>stable</tag>',
     '\t\t</tags>',
     '\t\t<maintainer>Tazzios</maintainer>',
-    `\t\t<maintainerurl>https://github.com/${REPO}/</maintainerurl>`,
+    '\t\t<maintainerurl>https://github.com/Tazzios</maintainerurl>',
     `\t\t<targetplatform name="joomla" version="${TARGET_PLATFORM}"/>`,
     '\t\t<php_minimum>8.1</php_minimum>',
     '\t</update>',
