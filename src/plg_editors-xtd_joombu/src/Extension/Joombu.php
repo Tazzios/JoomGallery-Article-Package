@@ -6,7 +6,7 @@
  * @license    GNU General Public License version 2 or later
  */
 
-namespace Joomgallery\Plugin\EditorsXtd\Joombu\Extension;
+namespace Tazzios\Plugin\EditorsXtd\Joomgallery\Extension;
 
 \defined('_JEXEC') || die;
 

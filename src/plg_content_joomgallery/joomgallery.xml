@@ -9,7 +9,7 @@
     <creationDate>December 2026</creationDate>
     <copyright>(C) 2024 JoomGallery::ProjectTeam</copyright>
     <license>GNU General Public License version 3 or later</license>
-    <namespace path="src">Joomgallery\Plugin\Content\Joomgallery</namespace>
+    <namespace path="src">Tazzios\Plugin\Content\Joomgallery</namespace>
     <files>
         <folder plugin="joomgallery">services</folder>
         <folder>src</folder>

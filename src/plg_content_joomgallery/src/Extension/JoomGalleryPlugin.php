@@ -1,5 +1,5 @@
 <?php
-namespace Joomgallery\Plugin\Content\Joomgallery\Extension;
+namespace Tazzios\Plugin\Content\Joomgallery\Extension;
 
 // no direct access
 \defined('_JEXEC') || die;

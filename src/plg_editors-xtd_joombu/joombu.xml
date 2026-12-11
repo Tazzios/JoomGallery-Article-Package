@@ -9,7 +9,7 @@
   <authorUrl>www.joomgalleryfriends.net</authorUrl>
   <version>5.0.0</version>
   <description>PLG_JOOMBU_DESC</description>
-  <namespace path="src">Joomgallery\Plugin\EditorsXtd\Joombu</namespace>
+  <namespace path="src">Tazzios\Plugin\EditorsXtd\Joomgallery</namespace>
   <files>
     <folder plugin="joombu">services</folder>
     <folder>src</folder>

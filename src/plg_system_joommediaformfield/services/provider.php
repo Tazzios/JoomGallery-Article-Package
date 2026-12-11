@@ -10,7 +10,7 @@
 
 \defined('_JEXEC') or die;
 
-use JoomGallery\Plugin\System\JoomMediaFormField\Extension\JoomMediaFormField;
+use Tazzios\Plugin\System\Joomgallerymediafield\Extension\JoomMediaFormField;
 use Joomla\CMS\Extension\PluginInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;

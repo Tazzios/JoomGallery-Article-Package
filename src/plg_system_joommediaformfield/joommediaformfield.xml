@@ -9,7 +9,7 @@
   <authorUrl>www.joomgallery.net</authorUrl>
   <version>5.0.0</version>
   <description>PLG_SYSTEM_JOOMMEDIAFORMFIELD_XML_DESCRIPTION</description>
-  <namespace path="src">JoomGallery\Plugin\System\JoomMediaFormField</namespace>
+  <namespace path="src">Tazzios\Plugin\System\Joomgallerymediafield</namespace>
   <files>
     <folder plugin="joommediaformfield">services</folder>
     <folder>src</folder>

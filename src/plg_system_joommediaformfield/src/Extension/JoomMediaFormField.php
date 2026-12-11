@@ -8,7 +8,7 @@
  * @license     GNU General Public License version 2 or later; see LICENSE
  */
 
-namespace JoomGallery\Plugin\System\JoomMediaFormField\Extension;
+namespace Tazzios\Plugin\System\Joomgallerymediafield\Extension;
 
 use Joomgallery\Component\Joomgallery\Administrator\Helper\JoomHelper;
 use Joomla\CMS\Component\ComponentHelper;
@@ -96,7 +96,7 @@ final class JoomMediaFormField extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        FormHelper::addFieldPrefix('JoomGallery\\Plugin\\System\\JoomMediaFormField\\Field');
+        FormHelper::addFieldPrefix('Tazzios\\Plugin\\System\\Joomgallerymediafield\\Field');
 
         foreach (self::FORMS[$name] as $fieldName) {
             if ($form->getField($fieldName, 'images') !== false) {

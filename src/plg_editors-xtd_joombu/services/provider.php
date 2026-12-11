@@ -8,7 +8,7 @@
 
 \defined('_JEXEC') || die;
 
-use Joomgallery\Plugin\EditorsXtd\Joombu\Extension\Joombu;
+use Tazzios\Plugin\EditorsXtd\Joomgallery\Extension\Joombu;
 use Joomla\CMS\Extension\PluginInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;

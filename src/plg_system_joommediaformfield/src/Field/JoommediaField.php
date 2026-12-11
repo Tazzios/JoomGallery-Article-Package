@@ -8,7 +8,7 @@
  * @license     GNU General Public License version 2 or later; see LICENSE
  */
 
-namespace JoomGallery\Plugin\System\JoomMediaFormField\Field;
+namespace Tazzios\Plugin\System\Joomgallerymediafield\Field;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\MediaField;
