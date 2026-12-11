@@ -1,3 +1,4 @@
+[![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.com/donate/?business=SAT23GPU7F6AS&no_recurring=1&currency_code=EUR)
 # ![JoomGallery Article Package - Editor button, content plugin and media field in one package](documentation/joomgallery-article-package-logo.png)
 
 Use your [JoomGallery](https://www.joomgalleryfriends.net/) 4 images and categories in Joomla articles.  
