@@ -6,7 +6,7 @@
   <copyright>Copyright (C) 2011 - 2026 JoomGallery::ProjectTeam; Tazzios. All rights reserved.</copyright>
   <license>GNU General Public License version 3 or later</license>
   <authorUrl>https://github.com/Tazzios</authorUrl>
-  <version>5.0.0</version>
+  <version>1.0.0</version>
   <description>PLG_EDITORSXTD_JOOMGALLERY_DESC</description>
   <namespace path="src">Tazzios\Plugin\EditorsXtd\Joomgallery</namespace>
   <files>

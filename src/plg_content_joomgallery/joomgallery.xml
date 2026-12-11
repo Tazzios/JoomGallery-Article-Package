@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension method="upgrade" type="plugin" group="content">
     <name>PLG_CONTENT_JOOMGALLERY</name>
-    <version>5.0.0</version>
+    <version>1.0.0</version>
     <description>PLG_CONTENT_JOOMGALLERY_DESC</description>
     <author>Tazzios</author>
     <authorUrl>https://github.com/Tazzios</authorUrl>
