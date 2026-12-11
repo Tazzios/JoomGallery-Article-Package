@@ -1,6 +1,5 @@
-![JoomGallery Article Package - Editor button, content plugin and media field in one package](documentation/joomgallery-article-package-logo.png)
+# ![JoomGallery Article Package - Editor button, content plugin and media field in one package](documentation/joomgallery-article-package-logo.png)
 
-# JoomGallery Article Package
 Use your [JoomGallery](https://www.joomgalleryfriends.net/) 4 images and categories in Joomla articles.  
 One package with an editor button, a content plugin and a media form field. One version number, one update server.
 
