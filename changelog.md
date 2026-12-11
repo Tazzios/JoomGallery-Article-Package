@@ -1,6 +1,4 @@
 Unreleased  
-New: JoomGallery Article Package (pkg_joomgalleryarticle): the JoomGallery editor button, the JoomGallery content plugin and the JoomGallery media form field in one package, with their source in this repository, one version number and one update server  
-New: The package needs JoomGallery 4, Joomla 5 or 6 and PHP 8.1 or newer and enables the three plugins when it is installed  
 New: Editor button: insert several images or categories at once, as a JoomGallery 4 tag or as an article image, with size, alignment, width, height, link and caption  
 New: Editor button: category tag with subcategories, several categories, sort, dir, top, shuffle, limit, columns and image type  
 New: Editor button: link around the selected text, own image types of JoomGallery, remembered filter, settings in tabs, 8 languages  
