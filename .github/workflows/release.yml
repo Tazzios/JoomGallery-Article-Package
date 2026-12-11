@@ -1,8 +1,8 @@
 name: Release
 
 # Started by hand from the Actions tab with a version, for example 1.0.0.
-# Sets that version in the manifests, turns "Unreleased" in changelog.md into
-# the release notes, builds pkg_joomgalleryarticle-<version>.zip (the JoomBu editor button,
+# Sets that version in the package and plugin manifests, turns "Unreleased" in changelog.md into
+# the release notes, builds pkg_joomgalleryarticle-<version>.zip from src/ (JoomBu editor button,
 # the content plugin and the media form field) and publishes a GitHub release with it.
 #
 # Existing installs are NOT offered the update yet. Check the release first,
@@ -56,7 +56,7 @@ jobs:
       - name: Test
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q libxml2-utils
-          xmllint --noout pkg_joomgalleryarticle.xml updates.xml changelog.xml
+          xmllint --noout pkg_joomgalleryarticle.xml src/*/*.xml updates.xml changelog.xml
           node --test tests/js/*.test.js
 
       - name: Build the package
@@ -69,7 +69,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pkg_joomgalleryarticle.xml changelog.md
+          git add pkg_joomgalleryarticle.xml src/*/*.xml changelog.md
           git commit -m "Release $VERSION"
           git tag "v$VERSION"
           git push origin HEAD:main "v$VERSION"

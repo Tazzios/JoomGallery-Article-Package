@@ -6,16 +6,11 @@
  * JoomGallery content plugin, JoomGallery media form field).
  *
  *   node tools/release.js prepare 1.0.0
- *       Sets the version and creation date in the package manifest and turns the
+ *       Sets the version and creation date in the package and plugin manifests and turns the
  *       "Unreleased" section of changelog.md into "v1.0.0 <Month> <Year>".
  *
- *   node tools/release.js fetch [--from <dir>]
- *       Gets the zip of every component listed in sources.json into downloads/:
- *       the newest release of its own repository, or, with --from, the newest
- *       matching zip in <dir> (for testing with local builds).
- *
- *   node tools/release.js build [--from <dir>]
- *       Fetches the components and builds dist/pkg_joomgalleryarticle-<version>.zip.
+ *   node tools/release.js build
+ *       Builds dist/pkg_joomgalleryarticle-<version>.zip with the three plugins of src/.
  *
  *   node tools/release.js notes 1.0.0
  *       Prints the release notes for 1.0.0 (its section of changelog.md).
@@ -25,7 +20,7 @@
  *       and its changes (from changelog.md) to changelog.xml. Do this only after
  *       the GitHub release exists.
  *
- * Needs Node.js 18 or newer, no npm packages. Based on the one of JoomBu.
+ * Needs Node.js 18 or newer, no npm packages. Based on the ones of JoomBu and cbmodulecontent.
  */
 
 const fs = require('node:fs');
@@ -35,8 +30,11 @@ const zlib = require('node:zlib');
 const ROOT = path.resolve(__dirname, '..');
 // The repository comes from GitHub Actions, so a renamed or copied repository works without changes.
 const REPO = process.env.GITHUB_REPOSITORY || 'Tazzios/JoomGallery-Article-Package';
-const MANIFESTS = { package: 'pkg_joomgalleryarticle.xml' };
-const SOURCES = JSON.parse(fs.readFileSync(path.join(ROOT, 'sources.json'), 'utf8')).components;
+const SOURCES = JSON.parse(fs.readFileSync(path.join(ROOT, 'components.json'), 'utf8')).components;
+const MANIFESTS = {
+  package: 'pkg_joomgalleryarticle.xml',
+  ...Object.fromEntries(SOURCES.map((c) => [c.element, `src/${c.dir}/${c.element}.xml`])),
+};
 const CHANGELOG_URL = `https://raw.githubusercontent.com/${REPO}/main/changelog.xml`;
 // Joomla versions that are offered the update (regular expression on the Joomla version).
 const TARGET_PLATFORM = '(5|6)\\..*';
@@ -215,58 +213,16 @@ function filesIn(dir) {
   return out;
 }
 
-// Newest zip in a folder that matches the component's asset pattern.
-function localZip(dir, component) {
-  const re = new RegExp(component.asset);
-  const names = fs.readdirSync(dir).filter((n) => re.test(n))
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  if (!names.length) throw new Error(`no zip for ${component.element} (${component.asset}) in ${dir}`);
-  return path.join(dir, names[names.length - 1]);
-}
-
-// Newest (not draft, not pre-release) release of the component's repository.
-async function releaseZip(component) {
-  const headers = { 'User-Agent': 'joomgallery-article-package', Accept: 'application/vnd.github+json' };
-  if (process.env.GH_TOKEN || process.env.GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${process.env.GH_TOKEN || process.env.GITHUB_TOKEN}`;
+function build() {
+  const versions = Object.fromEntries(Object.entries(MANIFESTS).map(([k, f]) => [k, manifestVersion(read(f))]));
+  const version = versions.package;
+  for (const [k, v] of Object.entries(versions)) {
+    if (v !== version) throw new Error(`version mismatch: ${MANIFESTS[k]} has ${v}, the package has ${version}`);
   }
-  const res = await fetch(`https://api.github.com/repos/${component.repo}/releases/latest`, { headers });
-  if (!res.ok) throw new Error(`${component.repo}: no release found (HTTP ${res.status})`);
-  const release = await res.json();
-  const re = new RegExp(component.asset);
-  const asset = (release.assets || []).find((a) => re.test(a.name));
-  if (!asset) throw new Error(`${component.repo} ${release.tag_name}: no zip matching ${component.asset}`);
-  const file = await fetch(asset.browser_download_url, { headers: { 'User-Agent': headers['User-Agent'] } });
-  if (!file.ok) throw new Error(`${asset.browser_download_url}: HTTP ${file.status}`);
-  console.log(`${component.element}: ${release.tag_name} (${asset.name})`);
-  return Buffer.from(await file.arrayBuffer());
-}
-
-// Puts the component zips in downloads/ under the names of sources.json.
-async function fetchComponents(from) {
-  const dir = path.join(ROOT, 'downloads');
-  fs.mkdirSync(dir, { recursive: true });
-  for (const c of SOURCES) {
-    let data;
-    if (from) {
-      const file = localZip(path.resolve(from), c);
-      console.log(`${c.element}: ${path.basename(file)}`);
-      data = fs.readFileSync(file);
-    } else {
-      data = await releaseZip(c);
-    }
-    fs.writeFileSync(path.join(dir, c.file), data);
-  }
-  return dir;
-}
-
-async function build(from) {
-  const version = manifestVersion(read(MANIFESTS.package));
-  const dir = await fetchComponents(from);
   const pkg = zip([
     ['pkg_joomgalleryarticle.xml', Buffer.from(read(MANIFESTS.package))],
     ...filesIn('package'),
-    ...SOURCES.map((c) => [`packages/${c.file}`, fs.readFileSync(path.join(dir, c.file))]),
+    ...SOURCES.map((c) => [`packages/${c.dir}.zip`, zip(filesIn(`src/${c.dir}`))]),
   ]);
   const out = path.join(ROOT, 'dist', packageZipName(version));
   fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -405,20 +361,19 @@ async function main(args) {
   const option = (name) => { const i = args.indexOf(name); return i === -1 ? undefined : args[i + 1]; };
   switch (cmd) {
     case 'prepare': return prepare(version);
-    case 'fetch': return fetchComponents(option('--from'));
-    case 'build': return build(option('--from'));
+    case 'build': return build();
     case 'notes': return process.stdout.write(releaseNotes(read('changelog.md'), checkVersion(version)));
     case 'update-xml': {
       const i = rest.indexOf('--sha256');
       return updateXml(version, i === -1 ? undefined : rest[i + 1]);
     }
     default:
-      console.error('Usage: node tools/release.js prepare <version> | fetch [--from dir] | build [--from dir] | notes <version> | update-xml <version> [--sha256 <hash>]');
+      console.error('Usage: node tools/release.js prepare <version> | build | notes <version> | update-xml <version> [--sha256 <hash>]');
       process.exit(1);
   }
 }
 
-module.exports = { MANIFESTS, SOURCES, REPO, ROOT, build, fetchComponents, localZip, filesIn, manifestVersion, addUpdate, addChangelog, changelogEntry, releaseChangelog, releaseNotes, setManifestVersion, zip, crc32, packageZipName };
+module.exports = { MANIFESTS, SOURCES, REPO, ROOT, build, filesIn, manifestVersion, addUpdate, addChangelog, changelogEntry, releaseChangelog, releaseNotes, setManifestVersion, zip, crc32, packageZipName };
 
 if (require.main === module) {
   main(process.argv.slice(2)).catch((e) => {

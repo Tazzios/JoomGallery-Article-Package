@@ -23,7 +23,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           coverage: none
-      - run: php -l package/script.php
+      - run: find package src -name '*.php' -print0 | xargs -0 -n1 php -l
 
   manifests:
     name: Manifests
@@ -31,11 +31,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y libxml2-utils
-      - run: xmllint --noout pkg_joomgalleryarticle.xml updates.xml changelog.xml
-      - name: Every file in the manifest is listed in sources.json
+      - run: xmllint --noout pkg_joomgalleryarticle.xml src/*/*.xml updates.xml changelog.xml
+      - name: Every plugin of the package exists in src/
         run: |
           for z in $(xmllint --xpath '//files/file/text()' pkg_joomgalleryarticle.xml); do
-            grep -q "\"file\": \"$z\"" sources.json || { echo "::error::$z is not in sources.json"; exit 1; }
+            test -d "src/${z%.zip}" || { echo "::error::missing folder src/${z%.zip}"; exit 1; }
+          done
+      - name: Every file in a plugin manifest exists
+        run: |
+          for manifest in src/*/*.xml; do
+            dir=$(dirname "$manifest")
+            for f in $(xmllint --xpath '//files/filename/text()' "$manifest" 2>/dev/null); do
+              test -f "$dir/$f" || { echo "::error file=$manifest::missing file $f"; exit 1; }
+            done
+            for d in $(xmllint --xpath '//files/folder/text()' "$manifest" 2>/dev/null); do
+              test -d "$dir/$d" || { echo "::error file=$manifest::missing folder $d"; exit 1; }
+            done
           done
 
   javascript:

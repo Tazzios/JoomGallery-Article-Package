@@ -1,0 +1,7 @@
+{
+  "components": [
+    { "name": "JoomGallery Media Form Field", "type": "plugin", "group": "system", "element": "joommediaformfield", "dir": "plg_system_joommediaformfield" },
+    { "name": "JoomGallery content plugin", "type": "plugin", "group": "content", "element": "joomgallery", "dir": "plg_content_joomgallery" },
+    { "name": "JoomBu editor button", "type": "plugin", "group": "editors-xtd", "element": "joombu", "dir": "plg_editors-xtd_joombu" }
+  ]
+}

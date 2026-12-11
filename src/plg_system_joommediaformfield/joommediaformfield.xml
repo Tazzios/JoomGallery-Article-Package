@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+  <name>plg_system_joommediaformfield</name>
+  <author>JoomGallery::ProjectTeam</author>
+  <creationDate>December 2026</creationDate>
+  <copyright>Copyright (C) 2016 - 2026 JoomGallery::ProjectTeam</copyright>
+  <license>GNU General Public License version 2 or later; see LICENSE</license>
+  <authorEmail>team@joomgallery.net</authorEmail>
+  <authorUrl>www.joomgallery.net</authorUrl>
+  <version>5.0.0</version>
+  <description>PLG_SYSTEM_JOOMMEDIAFORMFIELD_XML_DESCRIPTION</description>
+  <namespace path="src">JoomGallery\Plugin\System\JoomMediaFormField</namespace>
+  <files>
+    <folder plugin="joommediaformfield">services</folder>
+    <folder>src</folder>
+  </files>
+  <media destination="plg_system_joommediaformfield" folder="media">
+    <folder>js</folder>
+  </media>
+  <languages folder="language">
+    <language tag="en-GB">en-GB/plg_system_joommediaformfield.ini</language>
+    <language tag="en-GB">en-GB/plg_system_joommediaformfield.sys.ini</language>
+    <language tag="nl-NL">nl-NL/plg_system_joommediaformfield.ini</language>
+    <language tag="nl-NL">nl-NL/plg_system_joommediaformfield.sys.ini</language>
+  </languages>
+  <config>
+    <fields name="params">
+      <fieldset name="basic">
+        <field
+          name="imagetype"
+          type="list"
+          label="PLG_SYSTEM_JOOMMEDIAFORMFIELD_FIELD_IMAGETYPE_LABEL"
+          description="PLG_SYSTEM_JOOMMEDIAFORMFIELD_FIELD_IMAGETYPE_DESC"
+          default="detail"
+          validate="options"
+          >
+          <option value="detail">PLG_SYSTEM_JOOMMEDIAFORMFIELD_IMAGETYPE_DETAIL</option>
+          <option value="original">PLG_SYSTEM_JOOMMEDIAFORMFIELD_IMAGETYPE_ORIGINAL</option>
+          <option value="thumbnail">PLG_SYSTEM_JOOMMEDIAFORMFIELD_IMAGETYPE_THUMBNAIL</option>
+        </field>
+      </fieldset>
+    </fields>
+  </config>
+</extension>

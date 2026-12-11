@@ -7,10 +7,16 @@ const os = require('node:os');
 const path = require('node:path');
 const release = require('../../tools/release.js');
 
-test('sources.json matches the package manifest', () => {
+test('components.json matches the package manifest and src/', () => {
   const xml = fs.readFileSync(path.join(release.ROOT, 'pkg_joomgalleryarticle.xml'), 'utf8');
-  const listed = [...xml.matchAll(/<file [^>]*>([^<]+\.zip)<\/file>/g)].map((m) => m[1]).sort();
-  assert.deepStrictEqual(release.SOURCES.map((c) => c.file).sort(), listed);
+  const listed = [...xml.matchAll(/<file [^>]*>([^<]+)\.zip<\/file>/g)].map((m) => m[1]).sort();
+  assert.deepStrictEqual(release.SOURCES.map((c) => c.dir).sort(), listed);
+  for (const c of release.SOURCES) assert.ok(fs.existsSync(path.join(release.ROOT, 'src', c.dir, c.element + '.xml')));
+});
+
+test('the plugins have the version of the package', () => {
+  const v = (f) => release.manifestVersion(fs.readFileSync(path.join(release.ROOT, f), 'utf8'));
+  for (const f of Object.values(release.MANIFESTS)) assert.strictEqual(v(f), v(release.MANIFESTS.package));
 });
 
 test('the manifest version is x.y.z', () => {
@@ -29,15 +35,6 @@ test('update entry has the package element, sha256 and download url', () => {
   assert.match(xml, /<element>pkg_joomgalleryarticle<\/element>/);
   assert.match(xml, /<sha256>a{64}<\/sha256>/);
   assert.ok(xml.includes(`/releases/download/v1.0.0/pkg_joomgalleryarticle-1.0.0.zip`));
-});
-
-test('localZip picks the newest matching zip', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jgap-'));
-  const c = release.SOURCES.find((s) => s.element === 'joomgallery');
-  for (const n of ['plg_content_joomgallery_1.2.0.zip', 'plg_content_joomgallery_1.10.0.zip', 'other.zip']) {
-    fs.writeFileSync(path.join(dir, n), '');
-  }
-  assert.strictEqual(path.basename(release.localZip(dir, c)), 'plg_content_joomgallery_1.10.0.zip');
 });
 
 test('zip writes a readable archive', () => {
