@@ -1,4 +1,12 @@
 <?php
+/**
+ * JoomGallery Content Plugin
+ *
+ * @package     JoomGallery.Plugin
+ * @copyright   (C) 2024 - 2026 JoomGallery::ProjectTeam; Tazzios
+ * @license     GNU General Public License version 3 or later; see LICENSE
+ */
+
 namespace Tazzios\Plugin\Content\Joomgallery\Extension;
 
 // no direct access

@@ -17,22 +17,22 @@
     <folder>js</folder>
   </media>
   <languages folder="language">
-    <language tag="en-GB">en-GB/en-GB.plg_editors-xtd_joomgallery.ini</language>
-    <language tag="en-GB">en-GB/en-GB.plg_editors-xtd_joomgallery.sys.ini</language>
-    <language tag="de-DE">de-DE/de-DE.plg_editors-xtd_joomgallery.ini</language>
-    <language tag="de-DE">de-DE/de-DE.plg_editors-xtd_joomgallery.sys.ini</language>
-    <language tag="fa-IR">fa-IR/fa-IR.plg_editors-xtd_joomgallery.ini</language>
-    <language tag="fa-IR">fa-IR/fa-IR.plg_editors-xtd_joomgallery.sys.ini</language>
-    <language tag="fr-FR">fr-FR/fr-FR.plg_editors-xtd_joomgallery.ini</language>
-    <language tag="fr-FR">fr-FR/fr-FR.plg_editors-xtd_joomgallery.sys.ini</language>
-    <language tag="it-IT">it-IT/it-IT.plg_editors-xtd_joomgallery.ini</language>
-    <language tag="it-IT">it-IT/it-IT.plg_editors-xtd_joomgallery.sys.ini</language>
-    <language tag="nl-NL">nl-NL/nl-NL.plg_editors-xtd_joomgallery.ini</language>
-    <language tag="nl-NL">nl-NL/nl-NL.plg_editors-xtd_joomgallery.sys.ini</language>
-    <language tag="pl-PL">pl-PL/pl-PL.plg_editors-xtd_joomgallery.ini</language>
-    <language tag="pl-PL">pl-PL/pl-PL.plg_editors-xtd_joomgallery.sys.ini</language>
-    <language tag="sv-SE">sv-SE/sv-SE.plg_editors-xtd_joomgallery.ini</language>
-    <language tag="sv-SE">sv-SE/sv-SE.plg_editors-xtd_joomgallery.sys.ini</language>
+    <language tag="en-GB">en-GB/plg_editors-xtd_joomgallery.ini</language>
+    <language tag="en-GB">en-GB/plg_editors-xtd_joomgallery.sys.ini</language>
+    <language tag="de-DE">de-DE/plg_editors-xtd_joomgallery.ini</language>
+    <language tag="de-DE">de-DE/plg_editors-xtd_joomgallery.sys.ini</language>
+    <language tag="fa-IR">fa-IR/plg_editors-xtd_joomgallery.ini</language>
+    <language tag="fa-IR">fa-IR/plg_editors-xtd_joomgallery.sys.ini</language>
+    <language tag="fr-FR">fr-FR/plg_editors-xtd_joomgallery.ini</language>
+    <language tag="fr-FR">fr-FR/plg_editors-xtd_joomgallery.sys.ini</language>
+    <language tag="it-IT">it-IT/plg_editors-xtd_joomgallery.ini</language>
+    <language tag="it-IT">it-IT/plg_editors-xtd_joomgallery.sys.ini</language>
+    <language tag="nl-NL">nl-NL/plg_editors-xtd_joomgallery.ini</language>
+    <language tag="nl-NL">nl-NL/plg_editors-xtd_joomgallery.sys.ini</language>
+    <language tag="pl-PL">pl-PL/plg_editors-xtd_joomgallery.ini</language>
+    <language tag="pl-PL">pl-PL/plg_editors-xtd_joomgallery.sys.ini</language>
+    <language tag="sv-SE">sv-SE/plg_editors-xtd_joomgallery.ini</language>
+    <language tag="sv-SE">sv-SE/plg_editors-xtd_joomgallery.sys.ini</language>
   </languages>
   <config>
     <fields name="params">
