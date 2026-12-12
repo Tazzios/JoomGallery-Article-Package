@@ -1,9 +1,17 @@
 Unreleased  
-Changed: Content plugin settings: explanations now use the standard Joomla inline help (Toggle Inline Help) with a tip at the top of both tabs; the extra visible texts and More... links are removed  
-Changed: Content plugin: the legacy tags option now explains that it is meant for old JoomGallery 3 tags such as {joomplu:12}  
-Removed: Content plugin: the places option Article form in the frontend  
-Fixed: Content plugin: image titles are escaped in the alt attribute and in the figcaption (stored XSS)  
+Security: Content plugin: image titles are escaped in the alt attribute and in the figcaption (stored XSS); editor button escapes more characters and limits the type name  
+Security: Content plugin: visitors only see images and categories they may view (published and access level checked)  
+Security: Media form field: the AJAX endpoint checks user rights and image visibility, the token is sent via POST, and error messages are escaped  
+Security: Content plugin: type whitelist, JSON escaping, and the inline script is added only once  
 Changed: Technical package identifier pkg_joomgalleryarticle is now pkg_joomgarticle (display name stays JoomGallery Article Package)  
+Changed: Content plugin: tags are only replaced in allowed places, set by checkboxes, Other places (advanced) and a maximum number of tags per page  
+Changed: Content plugin: errors and missing images show a fixed message to visitors; details go to the log file  
+Changed: Content plugin: category tags are limited for performance  
+Changed: Content plugin settings: explanations use the standard Joomla inline help (Toggle Inline Help), with a tip at the top of both tabs  
+Changed: Content plugin: the legacy tags option explains that it is for old JoomGallery 3 tags such as {joomplu:12}  
+New: Content plugin: problems with a tag are reported to administrators as private messages, with settings for events, recipients, hours between reports and maximum per day  
+New: Content plugin: logging to plg_content_joomgallery.php  
+New: Translations of the new content plugin strings in all languages  
 
 v1.0.1 December 2026  
 Fixed: Media form field: the media plugin now stores the JoomGallery image reference instead of the file path  
