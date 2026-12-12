@@ -6,7 +6,7 @@ Security: Content plugin: type whitelist, JSON escaping, and the inline script i
 Changed: Technical package identifier pkg_joomgalleryarticle is now pkg_joomgarticle (display name stays JoomGallery Article Package)  
 Changed: Content plugin: tags are only replaced in allowed places, set by checkboxes, Other places (advanced) and a maximum number of tags per page  
 Changed: Content plugin: errors and missing images show a fixed message to visitors; details go to the log file  
-Changed: Content plugin: category tags are limited for performance  
+Changed: Content plugin: category images are limited for performance  
 Changed: Content plugin settings: explanations use the standard Joomla inline help (Toggle Inline Help), with a tip at the top of both tabs  
 Changed: Content plugin: the legacy tags option explains that it is for old JoomGallery 3 tags such as {joomplu:12}  
 New: Content plugin: problems with a tag are reported to administrators as private messages, with settings for events, recipients, hours between reports and maximum per day  
