@@ -47,23 +47,23 @@ const build = (id, title, type, align, width, height, linked, caption) => {
   let tag = `{joomgallery:${parseInt(id, 10)} type=${type === 'detail' ? 'image' : type}`;
 
   if (IMG_CLASS[align]) {
-    tag += `|align=${align}${align === 'center' ? '' : '|float=1'}`;
+    tag += ` align=${align}${align === 'center' ? '' : ' float=1'}`;
   }
 
   if (width) {
-    tag += `|width=${width}`;
+    tag += ` width=${width}`;
   }
 
   if (height) {
-    tag += `|height=${height}`;
+    tag += ` height=${height}`;
   }
 
   if (!linked) {
-    tag += '|nolink';
+    tag += ' nolink';
   }
 
   if (caption) {
-    tag += '|caption';
+    tag += ' caption';
   }
 
   return `${tag}}`;
@@ -371,7 +371,7 @@ JoomlaEditorButton.registerAction('joomgallery', (editor) => {
       opts.push(`columns=${val('joomgallery-columns')}`);
     }
 
-    editor.replaceSelection(`{joomgallerycat:${ids.map((i) => parseInt(i, 10)).join(',')}${opts.length ? ` ${opts.join('|')}` : ''}}`);
+    editor.replaceSelection(`{joomgallerycat:${ids.map((i) => parseInt(i, 10)).join(',')}${opts.length ? ` ${opts.join(' ')}` : ''}}`);
     dialog.close();
   };
 
