@@ -10,7 +10,7 @@
  *       "Unreleased" section of changelog.md into "v1.0.0 <Month> <Year>".
  *
  *   node tools/release.js build
- *       Builds dist/pkg_joomarticle-<version>.zip with the three plugins of src/.
+ *       Builds dist/pkg_joomgarticle-<version>.zip with the three plugins of src/.
  *
  *   node tools/release.js notes 1.0.0
  *       Prints the release notes for 1.0.0 (its section of changelog.md).
@@ -32,7 +32,7 @@ const ROOT = path.resolve(__dirname, '..');
 const REPO = process.env.GITHUB_REPOSITORY || 'Tazzios/JoomGallery-Article-Package';
 const SOURCES = JSON.parse(fs.readFileSync(path.join(ROOT, 'components.json'), 'utf8')).components;
 const MANIFESTS = {
-  package: 'pkg_joomarticle.xml',
+  package: 'pkg_joomgarticle.xml',
   ...Object.fromEntries(SOURCES.map((c) => [c.dir, `src/${c.dir}/${c.element}.xml`])),
 };
 const CHANGELOG_URL = `https://raw.githubusercontent.com/${REPO}/main/changelog.xml`;
@@ -51,7 +51,7 @@ function checkVersion(version) {
   return version;
 }
 
-const packageZipName = (version) => `pkg_joomarticle-${version}.zip`;
+const packageZipName = (version) => `pkg_joomgarticle-${version}.zip`;
 const downloadUrl = (version) =>
   `https://github.com/${REPO}/releases/download/v${version}/${packageZipName(version)}`;
 
@@ -220,7 +220,7 @@ function build() {
     if (v !== version) throw new Error(`version mismatch: ${MANIFESTS[k]} has ${v}, the package has ${version}`);
   }
   const pkg = zip([
-    ['pkg_joomarticle.xml', Buffer.from(read(MANIFESTS.package))],
+    ['pkg_joomgarticle.xml', Buffer.from(read(MANIFESTS.package))],
     ...filesIn('package'),
     ...SOURCES.map((c) => [`packages/${c.dir}.zip`, zip(filesIn(`src/${c.dir}`))]),
   ]);
@@ -235,7 +235,7 @@ function build() {
 
 // Who gets the update: the package. The separate plugins keep their own update servers.
 const UPDATE_TARGETS = [
-  { name: 'JoomGallery Article Package', element: 'pkg_joomarticle', type: 'package', folder: null },
+  { name: 'JoomGallery Article Package', element: 'pkg_joomgarticle', type: 'package', folder: null },
 ];
 
 function updateEntry(target, version, sha256) {
@@ -338,7 +338,7 @@ function changelogEntry(text, version) {
   ].join('\n'));
   return [
     '\t<changelog>',
-    '\t\t<element>pkg_joomarticle</element>',
+    '\t\t<element>pkg_joomgarticle</element>',
     '\t\t<type>package</type>',
     `\t\t<version>${version}</version>`,
     ...blocks,

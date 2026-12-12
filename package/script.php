@@ -70,7 +70,7 @@ return new class () implements InstallerScriptInterface {
         $version = $this->joomGalleryVersion();
 
         if ($version === null || version_compare($version, self::MINIMUM_JOOMGALLERY, '<')) {
-            $app->enqueueMessage(Text::_('PKG_JOOMARTICLE_NEEDS_JOOMGALLERY'), 'error');
+            $app->enqueueMessage(Text::_('PKG_JOOMGARTICLE_NEEDS_JOOMGALLERY'), 'error');
 
             return false;
         }
@@ -106,7 +106,7 @@ return new class () implements InstallerScriptInterface {
         }
 
         if ($enabled) {
-            Factory::getApplication()->enqueueMessage(Text::sprintf('PKG_JOOMARTICLE_ENABLED', implode(', ', $enabled)), 'message');
+            Factory::getApplication()->enqueueMessage(Text::sprintf('PKG_JOOMGARTICLE_ENABLED', implode(', ', $enabled)), 'message');
         }
 
         return true;
