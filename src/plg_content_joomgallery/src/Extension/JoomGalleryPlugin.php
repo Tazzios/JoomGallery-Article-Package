@@ -43,7 +43,6 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         'featured' => 'com_content.featured',
         'module'   => 'mod_custom.content',
         'contact'  => 'com_contact.contact',
-        'form'     => 'com_content.form',
     ];
 
     /** Places that are ticked when the setting was never saved. */

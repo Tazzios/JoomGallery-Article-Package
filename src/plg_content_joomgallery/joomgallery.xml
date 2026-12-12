@@ -54,7 +54,6 @@
                <option value="featured">PLG_JGALLERY_PLACE_FEATURED_LABEL</option>
                <option value="module">PLG_JGALLERY_PLACE_MODULE_LABEL</option>
                <option value="contact">PLG_JGALLERY_PLACE_CONTACT_LABEL</option>
-               <option value="form">PLG_JGALLERY_PLACE_FORM_LABEL</option>
             </field>
             <field name="contexts"
                type="textarea"
@@ -87,7 +86,7 @@
                <option value="missing">PLG_JGALLERY_NOTIFY_EVENT_MISSING</option>
                <option value="norights">PLG_JGALLERY_NOTIFY_EVENT_NORIGHTS</option>
                <option value="error">PLG_JGALLERY_NOTIFY_EVENT_ERROR</option>
-            </field>
+            </field>
             <field name="notify_groups" type="usergrouplist" multiple="true" default="8"
                label="PLG_JGALLERY_NOTIFY_GROUPS_LABEL" description="PLG_JGALLERY_NOTIFY_GROUPS_DESC"
                showon="notify:1"/>
