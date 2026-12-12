@@ -17,7 +17,6 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
-use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
@@ -97,22 +96,10 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Writes a warning to logs/plg_content_joomgallery.php (visitors only see the fixed text).
+     * Reports a problem to the administrators (visitors only see the fixed text).
      */
-    protected function logWarning(string $message, string $event = '', string $kind = '', int $id = 0): void
+    protected function report(string $message, string $event = '', string $kind = '', int $id = 0): void
     {
-        static $registered = false;
-
-        if (!$registered) {
-            $registered = true;
-            Log::addLogger(['text_file' => 'plg_content_joomgallery.php'], Log::ALL, ['plg_content_joomgallery']);
-        }
-
-        $user = Factory::getApplication()->getIdentity();
-        $who  = $user && !$user->guest ? 'user ' . (int) $user->id : 'guest';
-
-        Log::add($message . ' (' . $who . ')', Log::WARNING, 'plg_content_joomgallery');
-
         if ($event !== '') {
             $this->notifyAdmins($event, $kind, $id, $message);
         }
@@ -185,7 +172,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
             }
         }
         catch (\Throwable $e) {
-            // The file log has the original message; do not break the page
+            // Do not break the page
         }
     }
 
@@ -236,19 +223,19 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Logs why a record is not shown: missing (removed) or no rights (not published or no access level).
+     * Reports why a record is not shown: missing (removed) or no rights (not published or no access level).
      * Returns true when the record may be shown.
      */
     protected function checkRecord($record, string $kind, int $id): bool
     {
         if (!$record || empty($record->id)) {
-            $this->logWarning(ucfirst($kind) . ' ' . $id . ' requested in a tag but it does not exist (anymore)', 'missing', $kind, $id);
+            $this->report(ucfirst($kind) . ' ' . $id . ' requested in a tag but it does not exist (anymore)', 'missing', $kind, $id);
 
             return false;
         }
 
         if (!$this->canView($record)) {
-            $this->logWarning(ucfirst($kind) . ' ' . $id . ' requested in a tag but it is not published or not accessible for this visitor', 'norights', $kind, $id);
+            $this->report(ucfirst($kind) . ' ' . $id . ' requested in a tag but it is not published or not accessible for this visitor', 'norights', $kind, $id);
 
             return false;
         }
@@ -257,7 +244,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Loads an image by id, null when it cannot be loaded (the reason is logged).
+     * Loads an image by id, null when it cannot be loaded (the reason is reported).
      */
     protected function loadImage(int $id)
     {
@@ -265,7 +252,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
             return JoomHelper::getRecord('image', $id) ?: null;
         }
         catch (\Throwable $e) {
-            $this->logWarning('Image ' . $id . ' could not be loaded: ' . $e->getMessage(), 'error', 'image', $id);
+            $this->report('Image ' . $id . ' could not be loaded: ' . $e->getMessage(), 'error', 'image', $id);
 
             return null;
         }
@@ -284,7 +271,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
             $category = JoomHelper::getRecord('category', (int) $image->catid);
         }
         catch (\Throwable $e) {
-            $this->logWarning('Category ' . (int) $image->catid . ' of image ' . $id . ' could not be loaded: ' . $e->getMessage(), 'error', 'category', (int) $image->catid);
+            $this->report('Category ' . (int) $image->catid . ' of image ' . $id . ' could not be loaded: ' . $e->getMessage(), 'error', 'category', (int) $image->catid);
 
             return false;
         }
@@ -665,8 +652,8 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                     $output = $this->renderCatTag($match);
                 }
                 catch (\Throwable $e) {
-                    // No exception text for visitors, it goes to the log
-                    $this->logWarning('Category tag {joomgallerycat:' . $match[1] . '} failed: ' . $e->getMessage(), 'error', 'category', (int) $match[1]);
+                    // No exception text for visitors
+                    $this->report('Category tag {joomgallerycat:' . $match[1] . '} failed: ' . $e->getMessage(), 'error', 'category', (int) $match[1]);
                     $output = Text::_('PLG_JGAL_CAT_NOT_FOUND');
                 }
 
