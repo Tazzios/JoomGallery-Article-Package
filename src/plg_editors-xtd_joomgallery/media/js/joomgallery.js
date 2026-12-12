@@ -44,7 +44,9 @@ const build = (id, title, type, align, width, height, linked, caption) => {
   }
 
   // The content plugin calls the detail size "image".
-  let tag = `{joomgallery:${parseInt(id, 10)} type=${type === 'detail' ? 'image' : type}`;
+  // Only characters that are safe in a tag: a type name with a space or } would break the tag
+  const tagType = (type === 'detail' ? 'image' : String(type)).replace(/[^A-Za-z0-9_-]/g, '');
+  let tag = `{joomgallery:${parseInt(id, 10)} type=${tagType || 'image'}`;
 
   if (IMG_CLASS[align]) {
     tag += ` align=${align}${align === 'center' ? '' : ' float=1'}`;
