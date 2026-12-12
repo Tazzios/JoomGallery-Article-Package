@@ -1,3 +1,6 @@
+Unreleased
+Changed: Media form field: the media plugin now stores the JoomGallery image reference (index.php?option=com_joomgallery&view=image&format=raw&id=<ID>&type=<type>) instead of the file path  
+
 v1.0.0 December 2026  
 New: Editor button: insert several images or categories at once, as a JoomGallery 4 tag or as an article image, with size, alignment, width, height, link and caption  
 New: Editor button: category tag with subcategories, several categories, sort, dir, top, shuffle, limit, columns and image type  
