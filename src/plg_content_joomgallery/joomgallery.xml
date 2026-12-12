@@ -35,6 +35,8 @@
     <config>
       <fields name="params" addfieldprefix="Tazzios\Plugin\Content\Joomgallery\Field">
          <fieldset name="basic">
+            <field name="inline_help_tip" type="note" class="alert alert-info"
+               description="PLG_JGALLERY_INLINE_HELP_TIP"/>
             <field name="accept_legacy_tags"
                type="radio"
                class="btn-group btn-group-yesno"
@@ -45,8 +47,6 @@
                <option value="0">JNO</option>
                <option value="1">JYES</option>
             </field>
-            <field name="accept_legacy_tags_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_ACCEPT_LEG_TAGS_HELP"/>
             <field name="places" type="verticalcheckboxes" default="article,category,featured,module"
                label="PLG_JGALLERY_PLACES_LABEL" description="PLG_JGALLERY_PLACES_DESC">
                <option value="article">PLG_JGALLERY_PLACE_ARTICLE_LABEL</option>
@@ -56,8 +56,6 @@
                <option value="contact">PLG_JGALLERY_PLACE_CONTACT_LABEL</option>
                <option value="form">PLG_JGALLERY_PLACE_FORM_LABEL</option>
             </field>
-            <field name="places_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_PLACES_HELP"/>
             <field name="contexts"
                type="textarea"
                rows="4"
@@ -66,8 +64,6 @@
                label="PLG_JGALLERY_CONTEXTS_LABEL"
                description="PLG_JGALLERY_CONTEXTS_DESC"
             />
-            <field name="contexts_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_CONTEXTS_HELP"/>
             <field name="max_tags"
                type="number"
                default="50"
@@ -79,6 +75,8 @@
             />
           </fieldset>
           <fieldset name="notify" label="PLG_JGALLERY_NOTIFY_FIELDSET">
+            <field name="inline_help_tip_notify" type="note" class="alert alert-info"
+               description="PLG_JGALLERY_INLINE_HELP_TIP"/>
             <field name="notify" type="radio" class="btn-group btn-group-yesno" default="1"
                label="PLG_JGALLERY_NOTIFY_LABEL" description="PLG_JGALLERY_NOTIFY_DESC">
                <option value="0">JNO</option>
