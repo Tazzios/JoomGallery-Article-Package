@@ -1,3 +1,6 @@
+Unreleased  
+Changed: Editor button: the alt text of an inserted image follows the image title (alt is joomgallery:ID, the content plugin shows the title)  
+
 v1.0.1 December 2026  
 Fixed: Media form field: the media plugin now stores the JoomGallery image reference instead of the file path
 Changed: Editor button: tag options always use spaces instead of | 
