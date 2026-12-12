@@ -47,54 +47,17 @@
             </field>
             <field name="places_note" type="note" class="alert alert-info"
                label="PLG_JGALLERY_PLACES_TITLE" description="PLG_JGALLERY_PLACES_NOTE"/>
-            <field name="place_article" type="radio" layout="joomla.form.field.radio.switcher" default="1"
-               label="PLG_JGALLERY_PLACE_ARTICLE_LABEL"
-               description="PLG_JGALLERY_PLACE_ARTICLE_DESC">
-               <option value="0">JNO</option>
-               <option value="1">JYES</option>
+            <field name="places" type="checkboxes" default="article,category,featured,module"
+               label="PLG_JGALLERY_PLACES_LABEL" description="PLG_JGALLERY_PLACES_DESC">
+               <option value="article">PLG_JGALLERY_PLACE_ARTICLE_LABEL</option>
+               <option value="category">PLG_JGALLERY_PLACE_CATEGORY_LABEL</option>
+               <option value="featured">PLG_JGALLERY_PLACE_FEATURED_LABEL</option>
+               <option value="module">PLG_JGALLERY_PLACE_MODULE_LABEL</option>
+               <option value="contact">PLG_JGALLERY_PLACE_CONTACT_LABEL</option>
+               <option value="form">PLG_JGALLERY_PLACE_FORM_LABEL</option>
             </field>
-            <field name="place_article_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_PLACE_ARTICLE_HELP"/>
-            <field name="place_category" type="radio" layout="joomla.form.field.radio.switcher" default="1"
-               label="PLG_JGALLERY_PLACE_CATEGORY_LABEL"
-               description="PLG_JGALLERY_PLACE_CATEGORY_DESC">
-               <option value="0">JNO</option>
-               <option value="1">JYES</option>
-            </field>
-            <field name="place_category_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_PLACE_CATEGORY_HELP"/>
-            <field name="place_featured" type="radio" layout="joomla.form.field.radio.switcher" default="1"
-               label="PLG_JGALLERY_PLACE_FEATURED_LABEL"
-               description="PLG_JGALLERY_PLACE_FEATURED_DESC">
-               <option value="0">JNO</option>
-               <option value="1">JYES</option>
-            </field>
-            <field name="place_featured_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_PLACE_FEATURED_HELP"/>
-            <field name="place_module" type="radio" layout="joomla.form.field.radio.switcher" default="1"
-               label="PLG_JGALLERY_PLACE_MODULE_LABEL"
-               description="PLG_JGALLERY_PLACE_MODULE_DESC">
-               <option value="0">JNO</option>
-               <option value="1">JYES</option>
-            </field>
-            <field name="place_module_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_PLACE_MODULE_HELP"/>
-            <field name="place_contact" type="radio" layout="joomla.form.field.radio.switcher" default="0"
-               label="PLG_JGALLERY_PLACE_CONTACT_LABEL"
-               description="PLG_JGALLERY_PLACE_CONTACT_DESC">
-               <option value="0">JNO</option>
-               <option value="1">JYES</option>
-            </field>
-            <field name="place_contact_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_PLACE_CONTACT_HELP"/>
-            <field name="place_form" type="radio" layout="joomla.form.field.radio.switcher" default="0"
-               label="PLG_JGALLERY_PLACE_FORM_LABEL"
-               description="PLG_JGALLERY_PLACE_FORM_DESC">
-               <option value="0">JNO</option>
-               <option value="1">JYES</option>
-            </field>
-            <field name="place_form_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_PLACE_FORM_HELP"/>
+            <field name="places_help" type="note" class="form-text text-muted"
+               description="PLG_JGALLERY_PLACES_HELP"/>
             <field name="contexts"
                type="textarea"
                rows="4"
@@ -122,33 +85,15 @@
                <option value="1">JYES</option>
             </field>
             <field name="notify_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_NOTIFY_HELP"/>
-            <field name="notify_note" type="note" label="PLG_JGALLERY_NOTIFY_EVENTS_LABEL"
-               description="PLG_JGALLERY_NOTIFY_EVENTS_DESC" showon="notify:1"/>
-            <field name="notify_missing" type="radio" layout="joomla.form.field.radio.switcher" default="1"
-               label="PLG_JGALLERY_NOTIFY_EVENT_MISSING" showon="notify:1"
-               description="PLG_JGALLERY_NOTIFY_EVENT_MISSING_DESC">
-               <option value="0">JNO</option>
-               <option value="1">JYES</option>
+               description="PLG_JGALLERY_NOTIFY_HELP"/>
+            <field name="notify_events" type="checkboxes" default="missing,norights,error"
+               label="PLG_JGALLERY_NOTIFY_EVENTS_LABEL" description="PLG_JGALLERY_NOTIFY_EVENTS_DESC" showon="notify:1">
+               <option value="missing">PLG_JGALLERY_NOTIFY_EVENT_MISSING</option>
+               <option value="norights">PLG_JGALLERY_NOTIFY_EVENT_NORIGHTS</option>
+               <option value="error">PLG_JGALLERY_NOTIFY_EVENT_ERROR</option>
             </field>
-            <field name="notify_missing_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_NOTIFY_EVENT_MISSING_HELP" showon="notify:1"/>
-            <field name="notify_norights" type="radio" layout="joomla.form.field.radio.switcher" default="1"
-               label="PLG_JGALLERY_NOTIFY_EVENT_NORIGHTS" showon="notify:1"
-               description="PLG_JGALLERY_NOTIFY_EVENT_NORIGHTS_DESC">
-               <option value="0">JNO</option>
-               <option value="1">JYES</option>
-            </field>
-            <field name="notify_norights_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_NOTIFY_EVENT_NORIGHTS_HELP" showon="notify:1"/>
-            <field name="notify_error" type="radio" layout="joomla.form.field.radio.switcher" default="1"
-               label="PLG_JGALLERY_NOTIFY_EVENT_ERROR" showon="notify:1"
-               description="PLG_JGALLERY_NOTIFY_EVENT_ERROR_DESC">
-               <option value="0">JNO</option>
-               <option value="1">JYES</option>
-            </field>
-            <field name="notify_error_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_NOTIFY_EVENT_ERROR_HELP" showon="notify:1"/>
+            <field name="notify_events_help" type="note" class="form-text text-muted"
+               description="PLG_JGALLERY_NOTIFY_EVENTS_HELP" showon="notify:1"/>
             <field name="notify_groups" type="usergrouplist" multiple="true" default="8"
                label="PLG_JGALLERY_NOTIFY_GROUPS_LABEL" description="PLG_JGALLERY_NOTIFY_GROUPS_DESC"
                showon="notify:1"/>

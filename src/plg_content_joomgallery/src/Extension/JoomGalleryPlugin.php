@@ -36,15 +36,18 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     /** True when the script that marks loaded images is on the page. */
     protected bool $loadScriptAdded = false;
 
-    /** Places with a switch in the settings: setting name => [context, default (1 = on)]. */
+    /** Places that can be ticked in the settings (setting 'places'): value => context. */
     public const PLACES = [
-        'place_article'  => ['com_content.article', 1],
-        'place_category' => ['com_content.category', 1],
-        'place_featured' => ['com_content.featured', 1],
-        'place_module'   => ['mod_custom.content', 1],
-        'place_contact'  => ['com_contact.contact', 0],
-        'place_form'     => ['com_content.form', 0],
+        'article'  => 'com_content.article',
+        'category' => 'com_content.category',
+        'featured' => 'com_content.featured',
+        'module'   => 'mod_custom.content',
+        'contact'  => 'com_contact.contact',
+        'form'     => 'com_content.form',
     ];
+
+    /** Places that are ticked when the setting was never saved. */
+    public const DEFAULT_PLACES = ['article', 'category', 'featured', 'module'];
 
     /** Contexts handled when no switch is set (the places that default to on). */
     public const DEFAULT_CONTEXTS = ['com_content.article', 'com_content.category', 'com_content.featured', 'mod_custom.content'];
@@ -60,18 +63,13 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         return \in_array($context, $allowed, true) || \in_array('*', $allowed, true);
     }
 
-    /** Contexts of the places that are switched on in the settings (missing setting = default). */
+    /** Contexts of the places that are ticked in the settings (setting never saved = the default places). */
     protected function enabledPlaces(): array
     {
-        $places = [];
+        $chosen = $this->params->get('places', null);
+        $chosen = $chosen === null ? self::DEFAULT_PLACES : (array) $chosen;
 
-        foreach (self::PLACES as $name => [$context, $default]) {
-            if ((int) $this->params->get($name, $default)) {
-                $places[] = $context;
-            }
-        }
-
-        return $places;
+        return array_values(array_filter(array_map(static fn ($p) => self::PLACES[$p] ?? null, $chosen)));
     }
 
     /**
@@ -123,7 +121,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
 
     /**
      * Sends a private message (Users > Private Messages) to the administrators chosen in the plugin
-     * settings. Settings: notify (on/off), notify_missing, notify_norights and notify_error (which situations), notify_groups (recipients),
+     * settings. Settings: notify (on/off), notify_events (which situations: missing, norights, error), notify_groups (recipients),
      * notify_hours (the same record is reported at most once in that time; 0 = every time) and
      * notify_max_day (most reports per day in total; 0 = no limit). What was sent is kept in a small
      * file in the Joomla tmp folder. Never throws: a failing notification must not break the page.
@@ -134,7 +132,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     protected function notifyAdmins(string $event, string $kind, int $id, string $detail): void
     {
         try {
-            if (!$this->params->get('notify', 1) || !(int) $this->params->get('notify_' . $event, 1)) {
+            if (!$this->params->get('notify', 1) || !\in_array($event, (array) $this->params->get('notify_events', ['missing', 'norights', 'error']), true)) {
                 return;
             }
 
