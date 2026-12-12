@@ -63,6 +63,29 @@
                description="PLG_JGALLERY_MAX_TAGS_DESC"
             />
           </fieldset>
+          <fieldset name="notify" label="PLG_JGALLERY_NOTIFY_FIELDSET">
+            <field name="notify" type="radio" class="btn-group btn-group-yesno" default="0"
+               label="PLG_JGALLERY_NOTIFY_LABEL" description="PLG_JGALLERY_NOTIFY_DESC">
+               <option value="0">JNO</option>
+               <option value="1">JYES</option>
+            </field>
+            <field name="notify_events" type="checkboxes" default="missing,error"
+               label="PLG_JGALLERY_NOTIFY_EVENTS_LABEL" description="PLG_JGALLERY_NOTIFY_EVENTS_DESC"
+               showon="notify:1">
+               <option value="missing">PLG_JGALLERY_NOTIFY_EVENT_MISSING</option>
+               <option value="norights">PLG_JGALLERY_NOTIFY_EVENT_NORIGHTS</option>
+               <option value="error">PLG_JGALLERY_NOTIFY_EVENT_ERROR</option>
+            </field>
+            <field name="notify_groups" type="usergrouplist" multiple="true" default="8"
+               label="PLG_JGALLERY_NOTIFY_GROUPS_LABEL" description="PLG_JGALLERY_NOTIFY_GROUPS_DESC"
+               showon="notify:1"/>
+            <field name="notify_hours" type="number" default="24" min="0" max="720" filter="integer"
+               label="PLG_JGALLERY_NOTIFY_HOURS_LABEL" description="PLG_JGALLERY_NOTIFY_HOURS_DESC"
+               showon="notify:1"/>
+            <field name="notify_max_day" type="number" default="10" min="0" max="1000" filter="integer"
+               label="PLG_JGALLERY_NOTIFY_MAXDAY_LABEL" description="PLG_JGALLERY_NOTIFY_MAXDAY_DESC"
+               showon="notify:1"/>
+          </fieldset>
        </fields>
     </config>
 </extension>

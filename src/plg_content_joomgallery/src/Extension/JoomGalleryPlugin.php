@@ -78,7 +78,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     /**
      * Writes a warning to logs/plg_content_joomgallery.php (visitors only see the fixed text).
      */
-    protected function logWarning(string $message): void
+    protected function logWarning(string $message, string $event = '', string $kind = '', int $id = 0): void
     {
         static $registered = false;
 
@@ -91,6 +91,129 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         $who  = $user && !$user->guest ? 'user ' . (int) $user->id : 'guest';
 
         Log::add($message . ' (' . $who . ')', Log::WARNING, 'plg_content_joomgallery');
+
+        if ($event !== '') {
+            $this->notifyAdmins($event, $kind, $id, $message);
+        }
+    }
+
+    /**
+     * Sends a private message (Users > Private Messages) to the administrators chosen in the plugin
+     * settings. Settings: notify (on/off), notify_events (which situations), notify_groups (recipients),
+     * notify_hours (the same record is reported at most once in that time; 0 = every time) and
+     * notify_max_day (most reports per day in total; 0 = no limit). What was sent is kept in a small
+     * file in the Joomla tmp folder. Never throws: a failing notification must not break the page.
+     *
+     * @param  string  $event  norights, missing or error
+     * @param  string  $kind   image or category
+     */
+    protected function notifyAdmins(string $event, string $kind, int $id, string $detail): void
+    {
+        try {
+            $events = (array) $this->params->get('notify_events', ['missing', 'error']);
+
+            if (!$this->params->get('notify', 0) || !\in_array($event, $events, true)) {
+                return;
+            }
+
+            $groups = array_filter(array_map('intval', (array) $this->params->get('notify_groups', [8])));
+
+            if (!$groups || !$this->reportAllowed($kind . ':' . $id . ':' . $event)) {
+                return;
+            }
+
+            $db   = Factory::getContainer()->get('DatabaseDriver');
+            $page = \Joomla\CMS\Uri\Uri::current();
+            $user = Factory::getApplication()->getIdentity();
+            $who  = $user && !$user->guest ? 'user ' . (int) $user->id : 'guest';
+
+            $subject = Text::sprintf('PLG_JGAL_MSG_SUBJECT_' . strtoupper($event), $kind, $id);
+            $reason  = Text::_('PLG_JGAL_MSG_REASON_' . strtoupper($event));
+            $body    = '<p>' . htmlspecialchars($reason, ENT_QUOTES, 'UTF-8') . '</p><ul>'
+                . '<li>' . htmlspecialchars(Text::_('PLG_JGAL_MSG_ITEM'), ENT_QUOTES, 'UTF-8') . ': '
+                . htmlspecialchars($kind . ' ' . $id, ENT_QUOTES, 'UTF-8') . '</li>'
+                . '<li>' . htmlspecialchars(Text::_('PLG_JGAL_MSG_PAGE'), ENT_QUOTES, 'UTF-8') . ': '
+                . htmlspecialchars($page, ENT_QUOTES, 'UTF-8') . '</li>'
+                . '<li>' . htmlspecialchars(Text::_('PLG_JGAL_MSG_VISITOR'), ENT_QUOTES, 'UTF-8') . ': '
+                . htmlspecialchars($who, ENT_QUOTES, 'UTF-8') . '</li>'
+                . '</ul>';
+
+            $query = (method_exists($db, 'createQuery') ? $db->createQuery() : $db->getQuery(true))
+                ->select('DISTINCT ' . $db->quoteName('u.id'))
+                ->from($db->quoteName('#__users', 'u'))
+                ->join('INNER', $db->quoteName('#__user_usergroup_map', 'm') . ' ON m.user_id = u.id')
+                ->whereIn($db->quoteName('m.group_id'), $groups)
+                ->where($db->quoteName('u.block') . ' = 0');
+
+            foreach ($db->setQuery($query)->loadColumn() as $userId) {
+                $to = \Joomla\CMS\User\User::getInstance((int) $userId);
+
+                // Only people who can open the private messages
+                if (!$to->authorise('core.login.admin') || !$to->authorise('core.manage', 'com_messages')) {
+                    continue;
+                }
+
+                $row = (object) [
+                    'user_id_from' => (int) $userId,
+                    'user_id_to'   => (int) $userId,
+                    'date_time'    => Factory::getDate()->toSql(),
+                    'state'        => 0,
+                    'priority'     => 0,
+                    'subject'      => $subject,
+                    'message'      => $body,
+                ];
+                $db->insertObject('#__messages', $row);
+            }
+        }
+        catch (\Throwable $e) {
+            // The file log has the original message; do not break the page
+        }
+    }
+
+    /**
+     * True when this record may be reported now, and notes it: not within notify_hours of the last report
+     * of the same record and under notify_max_day reports in the last 24 hours. The state is a small
+     * JSON file in the Joomla tmp folder.
+     */
+    protected function reportAllowed(string $key): bool
+    {
+        $file   = rtrim((string) Factory::getApplication()->get('tmp_path'), '/\\') . '/plg_content_joomgallery_notify.json';
+        $hours  = (int) $this->params->get('notify_hours', 24);
+        $maxDay = (int) $this->params->get('notify_max_day', 10);
+        $now    = time();
+        $handle = @fopen($file, 'c+');
+
+        if (!$handle) {
+            return false;
+        }
+
+        try {
+            flock($handle, LOCK_EX);
+            $state = json_decode((string) stream_get_contents($handle), true);
+            $state = \is_array($state) ? $state : [];
+            $sent  = \is_array($state['sent'] ?? null) ? $state['sent'] : [];
+
+            // Forget what is older than a day or the interval, whichever is longer
+            $keep = max(86400, $hours * 3600);
+            $sent = array_filter($sent, static fn ($t) => \is_int($t) && $t > $now - $keep);
+
+            $lastDay = \count(array_filter($sent, static fn ($t) => $t > $now - 86400));
+
+            if (($hours > 0 && isset($sent[$key]) && $sent[$key] > $now - $hours * 3600) || ($maxDay > 0 && $lastDay >= $maxDay)) {
+                return false;
+            }
+
+            $sent[$key] = $now;
+            ftruncate($handle, 0);
+            rewind($handle);
+            fwrite($handle, json_encode(['sent' => $sent]));
+
+            return true;
+        }
+        finally {
+            flock($handle, LOCK_UN);
+            fclose($handle);
+        }
     }
 
     /**
@@ -100,13 +223,13 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     protected function checkRecord($record, string $kind, int $id): bool
     {
         if (!$record || empty($record->id)) {
-            $this->logWarning(ucfirst($kind) . ' ' . $id . ' requested in a tag but it does not exist (anymore)');
+            $this->logWarning(ucfirst($kind) . ' ' . $id . ' requested in a tag but it does not exist (anymore)', 'missing', $kind, $id);
 
             return false;
         }
 
         if (!$this->canView($record)) {
-            $this->logWarning(ucfirst($kind) . ' ' . $id . ' requested in a tag but it is not published or not accessible for this visitor');
+            $this->logWarning(ucfirst($kind) . ' ' . $id . ' requested in a tag but it is not published or not accessible for this visitor', 'norights', $kind, $id);
 
             return false;
         }
@@ -123,7 +246,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
             return JoomHelper::getRecord('image', $id) ?: null;
         }
         catch (\Throwable $e) {
-            $this->logWarning('Image ' . $id . ' could not be loaded: ' . $e->getMessage());
+            $this->logWarning('Image ' . $id . ' could not be loaded: ' . $e->getMessage(), 'error', 'image', $id);
 
             return null;
         }
@@ -142,7 +265,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
             $category = JoomHelper::getRecord('category', (int) $image->catid);
         }
         catch (\Throwable $e) {
-            $this->logWarning('Category ' . (int) $image->catid . ' of image ' . $id . ' could not be loaded: ' . $e->getMessage());
+            $this->logWarning('Category ' . (int) $image->catid . ' of image ' . $id . ' could not be loaded: ' . $e->getMessage(), 'error', 'category', (int) $image->catid);
 
             return false;
         }
@@ -524,7 +647,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                 }
                 catch (\Throwable $e) {
                     // No exception text for visitors, it goes to the log
-                    $this->logWarning('Category tag {joomgallerycat:' . $match[1] . '} failed: ' . $e->getMessage());
+                    $this->logWarning('Category tag {joomgallerycat:' . $match[1] . '} failed: ' . $e->getMessage(), 'error', 'category', (int) $match[1]);
                     $output = Text::_('PLG_JGAL_CAT_NOT_FOUND');
                 }
 
