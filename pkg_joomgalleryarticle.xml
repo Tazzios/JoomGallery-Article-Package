@@ -9,7 +9,7 @@
 	<creationDate>December 2026</creationDate>
 	<copyright>Copyright (C) 2026 Tazzios. All rights reserved.</copyright>
 	<license>GNU General Public License version 3 or later</license>
-	<version>1.0.0</version>
+	<version>1.0.1</version>
 	<description>PKG_JOOMGALLERYARTICLE_XML_DESCRIPTION</description>
 	<blockChildUninstall>true</blockChildUninstall>
 	<scriptfile>script.php</scriptfile>
