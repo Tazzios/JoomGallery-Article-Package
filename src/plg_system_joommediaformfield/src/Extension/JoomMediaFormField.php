@@ -160,16 +160,8 @@ final class JoomMediaFormField extends CMSPlugin implements SubscriberInterface
             throw new \InvalidArgumentException(Text::_('PLG_SYSTEM_JOOMMEDIAFORMFIELD_ERROR_IMAGE_NOT_FOUND'), 404);
         }
 
-        $value = $path;
-
-        // Same format the core media manager stores: path#joomlaImage://local-<root folder>/<rest>?width=..&height=..
-        $parts = explode('/', $path, 2);
-        $size  = @getimagesize($file);
-
-        if (\count($parts) === 2 && $size !== false) {
-            $value .= '#joomlaImage://local-' . $parts[0] . '/' . $parts[1]
-                . '?width=' . (int) $size[0] . '&height=' . (int) $size[1];
-        }
+        // Reference the image by its JoomGallery ID, not by its path.
+        $value = 'index.php?option=com_joomgallery&view=image&format=raw&id=' . (int) $image->id . '&type=' . $type;
 
         $event->addResult([
             'id'    => (int) $image->id,

@@ -1,3 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelogs>
+	<changelog>
+		<element>pkg_joomgalleryarticle</element>
+		<type>package</type>
+		<version>1.0.0</version>
+		<fix>
+			<item>Content plugin: image titles are escaped in the alt text</item>
+			<item>Content plugin: sort, top and limit work on all images of the category, not only on the first page</item>
+		</fix>
+		<addition>
+			<item>Editor button: insert several images or categories at once, as a JoomGallery 4 tag or as an article image, with size, alignment, width, height, link and caption</item>
+			<item>Editor button: category tag with subcategories, several categories, sort, dir, top, shuffle, limit, columns and image type</item>
+			<item>Editor button: link around the selected text, own image types of JoomGallery, remembered filter, settings in tabs</item>
+			<item>Content plugin: category tag options subcats, sort, dir, top, shuffle, limit and type, and several categories in one tag</item>
+			<item>Content plugin: image tag options width and height, and own image types of JoomGallery (an unknown type gives detail)</item>
+			<item>Translations of the three plugins in German, French, Italian, Polish, Swedish and Persian (and English and Dutch)</item>
+			<item>Media form field: button "Choose from JoomGallery" in the Intro Image and Full Article Image fields (backend and frontend), with the JoomGallery image picker and an image type option</item>
+		</addition>
+	</changelog>
 </changelogs>
