@@ -11,7 +11,7 @@ const text = options.text || {};
 const types = options.types && options.types.length ? options.types : ['thumbnail', 'detail', 'original'];
 const typeLabel = (t) => text[t] || t;
 
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#039;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // Classes for the 'article image' output, per alignment.
 const IMG_CLASS = { left: 'float-start me-3 mb-2', right: 'float-end ms-3 mb-2', center: 'mx-auto d-block' };

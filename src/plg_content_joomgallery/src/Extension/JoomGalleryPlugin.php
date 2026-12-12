@@ -165,7 +165,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
 
                 if(!\is_null($image))
                 {
-                    $output = 'alt="'.$image->title.'"';
+                    $output = 'alt="'.htmlspecialchars((string) $image->title, ENT_QUOTES, 'UTF-8').'"';
                 }
                 else
                 {
@@ -231,11 +231,11 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                     $output = "<figure class=\"figure $figclass\">\n";
 
                     if ($linked) $output .= '<a href="'.JoomHelper::getViewRoute('image', $match[1]).'">';
-                    $output .= '<img src="'.$imageurl.'" class="figure-img img-fluid rounded"'.self::sizeStyle($opts).' alt="'.htmlspecialchars((string) $image->title, ENT_QUOTES).'">'."\n";
+                    $output .= '<img src="'.$imageurl.'" class="figure-img img-fluid rounded"'.self::sizeStyle($opts).' alt="'.htmlspecialchars((string) $image->title, ENT_QUOTES, 'UTF-8').'">'."\n";
 
                     if ($linked) $output .= '</a>';
 
-                    if (isset($opts['caption'])) $output .= '<figcaption class="figure-caption '.$caption_align.'">'."{$image->title}</figcaption>\n";
+                    if (isset($opts['caption'])) $output .= '<figcaption class="figure-caption '.$caption_align.'">'.htmlspecialchars((string) $image->title, ENT_QUOTES, 'UTF-8')."</figcaption>\n";
                     $output .= "</figure>\n";
                 }
                 else

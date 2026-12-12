@@ -1,3 +1,7 @@
+Unreleased  
+Fixed: Content plugin: image titles are escaped in the alt attribute and in the figcaption (stored XSS)  
+Changed: Technical package identifier pkg_joomgalleryarticle is now pkg_joomarticle (display name stays JoomGallery Article Package)  
+
 v1.0.1 December 2026  
 Fixed: Media form field: the media plugin now stores the JoomGallery image reference instead of the file path  
 Changed: Editor button: tag options always use spaces instead of |  

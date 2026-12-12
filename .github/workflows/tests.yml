@@ -31,10 +31,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y libxml2-utils
-      - run: xmllint --noout pkg_joomgalleryarticle.xml src/*/*.xml updates.xml changelog.xml
+      - run: xmllint --noout pkg_joomarticle.xml src/*/*.xml updates.xml changelog.xml
       - name: Every plugin of the package exists in src/
         run: |
-          for z in $(xmllint --xpath '//files/file/text()' pkg_joomgalleryarticle.xml); do
+          for z in $(xmllint --xpath '//files/file/text()' pkg_joomarticle.xml); do
             test -d "src/${z%.zip}" || { echo "::error::missing folder src/${z%.zip}"; exit 1; }
           done
       - name: Every file in a plugin manifest exists
