@@ -34,7 +34,7 @@ const build = (id, title, type, align, width, height, linked, caption) => {
     const src = `index.php?option=com_joomgallery&amp;view=image&amp;format=raw&amp;type=${encodeURIComponent(type)}&amp;id=${encodeURIComponent(id)}`;
     const cls = IMG_CLASS[align] ? ` class="${IMG_CLASS[align]}"` : '';
     const style = [['width', width], ['height', height]].filter(([, v]) => v).map(([k, v]) => `${k}:${/^[\d.]+$/.test(v) ? `${v}px` : v}`);
-    let img = `<img src="${src}" alt="${esc(title)}"${cls}${style.length ? ` style="${style.join(';')}"` : ''}>`;
+    let img = `<img src="${src}" alt="joomgallery:${parseInt(id, 10)}"${cls}${style.length ? ` style="${style.join(';')}"` : ''}>`;
 
     if (linked) {
       img = `<a href="index.php?option=com_joomgallery&amp;view=image&amp;id=${encodeURIComponent(id)}">${img}</a>`;
