@@ -33,7 +33,7 @@
         <language tag="fa-IR">language/fa-IR/plg_content_joomgallery.sys.ini</language>
     </languages>
     <config>
-      <fields name="params">
+      <fields name="params" addfieldprefix="Tazzios\Plugin\Content\Joomgallery\Field">
          <fieldset name="basic">
             <field name="accept_legacy_tags"
                type="radio"
@@ -47,7 +47,7 @@
             </field>
             <field name="places_note" type="note" class="alert alert-info"
                label="PLG_JGALLERY_PLACES_TITLE" description="PLG_JGALLERY_PLACES_NOTE"/>
-            <field name="places" type="checkboxes" default="article,category,featured,module"
+            <field name="places" type="verticalcheckboxes" default="article,category,featured,module"
                label="PLG_JGALLERY_PLACES_LABEL" description="PLG_JGALLERY_PLACES_DESC">
                <option value="article">PLG_JGALLERY_PLACE_ARTICLE_LABEL</option>
                <option value="category">PLG_JGALLERY_PLACE_CATEGORY_LABEL</option>
@@ -85,15 +85,15 @@
                <option value="1">JYES</option>
             </field>
             <field name="notify_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_NOTIFY_HELP"/>
-            <field name="notify_events" type="checkboxes" default="missing,norights,error"
+               description="PLG_JGALLERY_NOTIFY_HELP"/>
+            <field name="notify_events" type="verticalcheckboxes" default="missing,norights,error"
                label="PLG_JGALLERY_NOTIFY_EVENTS_LABEL" description="PLG_JGALLERY_NOTIFY_EVENTS_DESC" showon="notify:1">
                <option value="missing">PLG_JGALLERY_NOTIFY_EVENT_MISSING</option>
                <option value="norights">PLG_JGALLERY_NOTIFY_EVENT_NORIGHTS</option>
                <option value="error">PLG_JGALLERY_NOTIFY_EVENT_ERROR</option>
             </field>
             <field name="notify_events_help" type="note" class="form-text text-muted"
-               description="PLG_JGALLERY_NOTIFY_EVENTS_HELP" showon="notify:1"/>
+               description="PLG_JGALLERY_NOTIFY_EVENTS_HELP" showon="notify:1"/>
             <field name="notify_groups" type="usergrouplist" multiple="true" default="8"
                label="PLG_JGALLERY_NOTIFY_GROUPS_LABEL" description="PLG_JGALLERY_NOTIFY_GROUPS_DESC"
                showon="notify:1"/>
