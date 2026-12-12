@@ -45,6 +45,8 @@
                <option value="0">JNO</option>
                <option value="1">JYES</option>
             </field>
+            <field name="accept_legacy_tags_help" type="note" class="form-text text-muted"
+               description="PLG_JGALLERY_ACCEPT_LEG_TAGS_HELP"/>
             <field name="places" type="verticalcheckboxes" default="article,category,featured,module"
                label="PLG_JGALLERY_PLACES_LABEL" description="PLG_JGALLERY_PLACES_DESC">
                <option value="article">PLG_JGALLERY_PLACE_ARTICLE_LABEL</option>
