@@ -5,7 +5,7 @@ Security: Media form field: the AJAX endpoint checks user rights and image visib
 Security: Content plugin: type whitelist, JSON escaping, and the inline script is added only once  
 Changed: Technical package identifier pkg_joomgalleryarticle is now pkg_joomgarticle (display name stays JoomGallery Article Package)  
 Changed: Content plugin: tags are only replaced in allowed places, set by checkboxes, Other places (advanced) and a maximum number of tags per page  
-Changed: Content plugin: missing or inaccessible images show a fixed message to visitors  
+Changed: Content plugin: separate messages for missing, no access and failed images and categories  
 Changed: Content plugin: category images are limited for performance  
 Changed: Content plugin settings: explanations use the Toggle Inline Help, with a tip at the top of both tabs  
 New: Content plugin: problems with a tag are reported to administrators as private messages, with settings.  

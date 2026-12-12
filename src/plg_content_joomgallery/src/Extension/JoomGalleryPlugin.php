@@ -26,6 +26,9 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
 {
     protected $wa = false;
 
+    /** Why the last checked image is not shown: not_available, no_permission or load_error (language keys). */
+    protected string $problem = 'not_available';
+
     /** Highest number of images a tag can show. */
     public const MAX_LIMIT = 200;
 
@@ -244,7 +247,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Loads an image by id, null when it cannot be loaded (the reason is reported).
+     * Loads an image by id: null when it does not exist, false when loading failed (reported).
      */
     protected function loadImage(int $id)
     {
@@ -254,7 +257,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         catch (\Throwable $e) {
             $this->report('Image ' . $id . ' could not be loaded: ' . $e->getMessage(), 'error', 'image', $id);
 
-            return null;
+            return false;
         }
     }
 
@@ -263,7 +266,15 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
      */
     protected function canViewImage($image, int $id = 0): bool
     {
+        if ($image === false) {
+            $this->problem = 'load_error';
+
+            return false;
+        }
+
         if (!$this->checkRecord($image, 'image', $id)) {
+            $this->problem = self::visitorProblem($image);
+
             return false;
         }
 
@@ -272,11 +283,30 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         }
         catch (\Throwable $e) {
             $this->report('Category ' . (int) $image->catid . ' of image ' . $id . ' could not be loaded: ' . $e->getMessage(), 'error', 'category', (int) $image->catid);
+            $this->problem = 'load_error';
 
             return false;
         }
 
-        return $this->checkRecord($category, 'category', (int) $image->catid);
+        if (!$this->checkRecord($category, 'category', (int) $image->catid)) {
+            $this->problem = self::visitorProblem($category);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /** not_available (missing or unpublished) or no_permission (access level), for a record the visitor may not see. */
+    protected static function visitorProblem($record): string
+    {
+        return (!$record || empty($record->id) || (int) ($record->published ?? 0) !== 1) ? 'not_available' : 'no_permission';
+    }
+
+    /** Fixed message for the visitor about the last problem; $kind is image or category. */
+    protected function problemMessage(string $kind): string
+    {
+        return Text::_('PLG_JGAL_' . strtoupper($kind) . '_' . strtoupper($this->problem));
     }
 
     /**
@@ -429,7 +459,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                 }
                 else
                 {
-                    $output = 'alt="'.htmlspecialchars(Text::_('PLG_JGAL_IMAGE_NOT_DISPLAYABLE'), ENT_QUOTES, 'UTF-8').'"';
+                    $output = 'alt="'.htmlspecialchars($this->problemMessage('image'), ENT_QUOTES, 'UTF-8').'"';
                 }
                 $text = str_replace($match[0], $output, $text);
             }
@@ -496,7 +526,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                 }
                 else
                 {
-                    $output = '<p><b>'.htmlspecialchars(Text::_('PLG_JGAL_IMAGE_NOT_DISPLAYABLE'), ENT_QUOTES, 'UTF-8').'</b></p>';
+                    $output = '<p><b>'.htmlspecialchars($this->problemMessage('image'), ENT_QUOTES, 'UTF-8').'</b></p>';
                 }
 
                 $text = str_replace($match[0], $output, $text);
@@ -654,7 +684,8 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                 catch (\Throwable $e) {
                     // No exception text for visitors
                     $this->report('Category tag {joomgallerycat:' . $match[1] . '} failed: ' . $e->getMessage(), 'error', 'category', (int) $match[1]);
-                    $output = Text::_('PLG_JGAL_CAT_NOT_FOUND');
+                    $this->problem = 'load_error';
+                    $output = $this->problemMessage('category');
                 }
 
                 $text = str_replace($match[0], $output, $text);
@@ -802,7 +833,8 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                 }
                 else
                 {
-                    $output = Text::_('PLG_JGAL_CAT_NOT_FOUND');
+                    $this->problem = self::visitorProblem($catitem);
+                    $output = $this->problemMessage('category');
                 }
 
                 return $output;
