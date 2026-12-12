@@ -3,6 +3,18 @@
 	<changelog>
 		<element>pkg_joomgalleryarticle</element>
 		<type>package</type>
+		<version>1.0.1</version>
+		<fix>
+			<item>Media form field: the media plugin now stores the JoomGallery image reference instead of the file path</item>
+		</fix>
+		<change>
+			<item>Editor button: tag options always use spaces instead of |</item>
+			<item>Editor button: image alt text is now dynamic tag</item>
+		</change>
+	</changelog>
+	<changelog>
+		<element>pkg_joomgalleryarticle</element>
+		<type>package</type>
 		<version>1.0.0</version>
 		<fix>
 			<item>Content plugin: image titles are escaped in the alt text</item>
