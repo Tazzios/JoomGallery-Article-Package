@@ -36,18 +36,42 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     /** True when the script that marks loaded images is on the page. */
     protected bool $loadScriptAdded = false;
 
-    /** Contexts that are always handled; the setting 'contexts' adds more. */
+    /** Places with a switch in the settings: setting name => [context, default (1 = on)]. */
+    public const PLACES = [
+        'place_article'  => ['com_content.article', 1],
+        'place_category' => ['com_content.category', 1],
+        'place_featured' => ['com_content.featured', 1],
+        'place_module'   => ['mod_custom.content', 1],
+        'place_contact'  => ['com_contact.contact', 0],
+        'place_form'     => ['com_content.form', 0],
+    ];
+
+    /** Contexts handled when no switch is set (the places that default to on). */
     public const DEFAULT_CONTEXTS = ['com_content.article', 'com_content.category', 'com_content.featured', 'mod_custom.content'];
 
     /**
-     * True when the context is a default one or in the extra list (separated by lines, spaces or commas).
-     * A '*' in the extra list allows every context.
+     * True when the context is in the list of switched-on places ($places, default: DEFAULT_CONTEXTS) or in the
+     * extra list (separated by lines, spaces or commas). A '*' in the extra list allows every context.
      */
-    public static function contextAllowed(string $context, string $extra = ''): bool
+    public static function contextAllowed(string $context, string $extra = '', ?array $places = null): bool
     {
-        $allowed = array_merge(self::DEFAULT_CONTEXTS, preg_split('/[\s,]+/', trim($extra), -1, PREG_SPLIT_NO_EMPTY));
+        $allowed = array_merge($places ?? self::DEFAULT_CONTEXTS, preg_split('/[\s,]+/', trim($extra), -1, PREG_SPLIT_NO_EMPTY));
 
         return \in_array($context, $allowed, true) || \in_array('*', $allowed, true);
+    }
+
+    /** Contexts of the places that are switched on in the settings (missing setting = default). */
+    protected function enabledPlaces(): array
+    {
+        $places = [];
+
+        foreach (self::PLACES as $name => [$context, $default]) {
+            if ((int) $this->params->get($name, $default)) {
+                $places[] = $context;
+            }
+        }
+
+        return $places;
     }
 
     /**
@@ -810,7 +834,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
 
         [$context, $article, $params, $page] = array_values($event->getArguments());
 
-        if (!self::contextAllowed((string) $context, (string) $this->params->get('contexts', ''))) {
+        if (!self::contextAllowed((string) $context, (string) $this->params->get('contexts', ''), $this->enabledPlaces())) {
             return;
         }
 

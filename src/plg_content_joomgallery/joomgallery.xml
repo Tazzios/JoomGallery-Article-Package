@@ -45,8 +45,38 @@
                <option value="0">JNO</option>
                <option value="1">JYES</option>
             </field>
-            <field name="contexts_note" type="note" class="alert alert-info"
-               description="PLG_JGALLERY_CONTEXTS_NOTE"/>
+            <field name="places_note" type="note" class="alert alert-info"
+               label="PLG_JGALLERY_PLACES_TITLE" description="PLG_JGALLERY_PLACES_NOTE"/>
+            <field name="place_article" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+               label="PLG_JGALLERY_PLACE_ARTICLE_LABEL">
+               <option value="0">JNO</option>
+               <option value="1">JYES</option>
+            </field>
+            <field name="place_category" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+               label="PLG_JGALLERY_PLACE_CATEGORY_LABEL">
+               <option value="0">JNO</option>
+               <option value="1">JYES</option>
+            </field>
+            <field name="place_featured" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+               label="PLG_JGALLERY_PLACE_FEATURED_LABEL">
+               <option value="0">JNO</option>
+               <option value="1">JYES</option>
+            </field>
+            <field name="place_module" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+               label="PLG_JGALLERY_PLACE_MODULE_LABEL">
+               <option value="0">JNO</option>
+               <option value="1">JYES</option>
+            </field>
+            <field name="place_contact" type="radio" layout="joomla.form.field.radio.switcher" default="0"
+               label="PLG_JGALLERY_PLACE_CONTACT_LABEL">
+               <option value="0">JNO</option>
+               <option value="1">JYES</option>
+            </field>
+            <field name="place_form" type="radio" layout="joomla.form.field.radio.switcher" default="0"
+               label="PLG_JGALLERY_PLACE_FORM_LABEL">
+               <option value="0">JNO</option>
+               <option value="1">JYES</option>
+            </field>
             <field name="contexts"
                type="textarea"
                rows="4"
