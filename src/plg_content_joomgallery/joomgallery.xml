@@ -45,6 +45,8 @@
                <option value="0">JNO</option>
                <option value="1">JYES</option>
             </field>
+            <field name="contexts_note" type="note" class="alert alert-info"
+               description="PLG_JGALLERY_CONTEXTS_NOTE"/>
             <field name="contexts"
                type="textarea"
                rows="4"
@@ -64,6 +66,8 @@
             />
           </fieldset>
           <fieldset name="notify" label="PLG_JGALLERY_NOTIFY_FIELDSET">
+            <field name="notify_intro" type="note" class="alert alert-info"
+               description="PLG_JGALLERY_NOTIFY_NOTE"/>
             <field name="notify" type="radio" class="btn-group btn-group-yesno" default="1"
                label="PLG_JGALLERY_NOTIFY_LABEL" description="PLG_JGALLERY_NOTIFY_DESC">
                <option value="0">JNO</option>
