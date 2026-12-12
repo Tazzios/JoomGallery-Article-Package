@@ -15,6 +15,8 @@ namespace Tazzios\Plugin\Content\Joomgallery\Extension;
 use Joomgallery\Component\Joomgallery\Administrator\Helper\JoomHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Language;
+use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -136,16 +138,21 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
             $user = Factory::getApplication()->getIdentity();
             $who  = $user && !$user->guest ? 'user ' . (int) $user->id : 'guest';
 
-            $subject = Text::sprintf('PLG_JGAL_MSG_SUBJECT_' . strtoupper($event), $kind, $id);
-            $reason  = Text::_('PLG_JGAL_MSG_REASON_' . strtoupper($event));
-            $body    = '<p>' . htmlspecialchars($reason, ENT_QUOTES, 'UTF-8') . '</p><ul>'
-                . '<li>' . htmlspecialchars(Text::_('PLG_JGAL_MSG_ITEM'), ENT_QUOTES, 'UTF-8') . ': '
-                . htmlspecialchars($kind . ' ' . $id, ENT_QUOTES, 'UTF-8') . '</li>'
-                . '<li>' . htmlspecialchars(Text::_('PLG_JGAL_MSG_PAGE'), ENT_QUOTES, 'UTF-8') . ': '
-                . htmlspecialchars($page, ENT_QUOTES, 'UTF-8') . '</li>'
-                . '<li>' . htmlspecialchars(Text::_('PLG_JGAL_MSG_VISITOR'), ENT_QUOTES, 'UTF-8') . ': '
-                . htmlspecialchars($who, ENT_QUOTES, 'UTF-8') . '</li>'
-                . '</ul>';
+            $esc = static fn (string $t): string => htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
+
+            // Subject and text in the language of the recipient (administrator language, else the default one)
+            $compose = function (Language $lang) use ($event, $kind, $id, $page, $who, $esc): array {
+                $subject = sprintf($lang->_('PLG_JGAL_MSG_SUBJECT_' . strtoupper($event)), $kind, $id);
+                $body    = '<p>' . $esc($lang->_('PLG_JGAL_MSG_REASON_' . strtoupper($event))) . '</p><ul>'
+                    . '<li>' . $esc($lang->_('PLG_JGAL_MSG_ITEM')) . ': ' . $esc($kind . ' ' . $id) . '</li>'
+                    . '<li>' . $esc($lang->_('PLG_JGAL_MSG_PAGE')) . ': ' . $esc($page) . '</li>'
+                    . '<li>' . $esc($lang->_('PLG_JGAL_MSG_VISITOR')) . ': ' . $esc($who) . '</li>'
+                    . '</ul>';
+
+                return [$subject, $body];
+            };
+            $languages = [];
+            $default   = (string) ComponentHelper::getParams('com_languages')->get('administrator', 'en-GB');
 
             $query = (method_exists($db, 'createQuery') ? $db->createQuery() : $db->getQuery(true))
                 ->select('DISTINCT ' . $db->quoteName('u.id'))
@@ -161,6 +168,23 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                 if (!$to->authorise('core.login.admin') || !$to->authorise('core.manage', 'com_messages')) {
                     continue;
                 }
+
+                $tag = (string) ($to->getParam('admin_language') ?: $default);
+
+                if (!isset($languages[$tag])) {
+                    try {
+                        $lang = Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage($tag, false);
+                        $lang->load('plg_content_joomgallery', JPATH_ADMINISTRATOR);
+                        $lang->load('plg_content_joomgallery', JPATH_PLUGINS . '/content/joomgallery');
+                    }
+                    catch (\Throwable $e) {
+                        $lang = Factory::getApplication()->getLanguage();
+                    }
+
+                    $languages[$tag] = $compose($lang);
+                }
+
+                [$subject, $body] = $languages[$tag];
 
                 $row = (object) [
                     'user_id_from' => (int) $userId,
@@ -226,19 +250,19 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Reports why a record is not shown: missing (removed) or no rights (not published or no access level).
+     * Reports why a record is not shown: missing (removed or not published) or no rights (access level).
      * Returns true when the record may be shown.
      */
     protected function checkRecord($record, string $kind, int $id): bool
     {
-        if (!$record || empty($record->id)) {
-            $this->report(ucfirst($kind) . ' ' . $id . ' requested in a tag but it does not exist (anymore)', 'missing', $kind, $id);
+        if (!$record || empty($record->id) || (int) ($record->published ?? 0) !== 1) {
+            $this->report(ucfirst($kind) . ' ' . $id . ' requested in a tag but it does not exist or is not published', 'missing', $kind, $id);
 
             return false;
         }
 
         if (!$this->canView($record)) {
-            $this->report(ucfirst($kind) . ' ' . $id . ' requested in a tag but it is not published or not accessible for this visitor', 'norights', $kind, $id);
+            $this->report(ucfirst($kind) . ' ' . $id . ' requested in a tag but it is not accessible for this visitor (access level)', 'norights', $kind, $id);
 
             return false;
         }
