@@ -99,7 +99,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
 
     /**
      * Sends a private message (Users > Private Messages) to the administrators chosen in the plugin
-     * settings. Settings: notify (on/off), notify_events (which situations), notify_groups (recipients),
+     * settings. Settings: notify (on/off), notify_missing, notify_norights and notify_error (which situations), notify_groups (recipients),
      * notify_hours (the same record is reported at most once in that time; 0 = every time) and
      * notify_max_day (most reports per day in total; 0 = no limit). What was sent is kept in a small
      * file in the Joomla tmp folder. Never throws: a failing notification must not break the page.
@@ -110,9 +110,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     protected function notifyAdmins(string $event, string $kind, int $id, string $detail): void
     {
         try {
-            $events = (array) $this->params->get('notify_events', ['missing', 'error']);
-
-            if (!$this->params->get('notify', 0) || !\in_array($event, $events, true)) {
+            if (!$this->params->get('notify', 1) || !(int) $this->params->get('notify_' . $event, 1)) {
                 return;
             }
 
