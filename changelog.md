@@ -1,4 +1,7 @@
 Unreleased  
+Changed: Content plugin settings: explanations now use the standard Joomla inline help (Toggle Inline Help) with a tip at the top of both tabs; the extra visible texts and More... links are removed  
+Changed: Content plugin: the legacy tags option now explains that it is meant for old JoomGallery 3 tags such as {joomplu:12}  
+Removed: Content plugin: the places option Article form in the frontend  
 Fixed: Content plugin: image titles are escaped in the alt attribute and in the figcaption (stored XSS)  
 Changed: Technical package identifier pkg_joomgalleryarticle is now pkg_joomgarticle (display name stays JoomGallery Article Package)  
 
