@@ -1,4 +1,4 @@
-Unreleased
+Unreleased  
 Fixed: Media form field: the media plugin now stores the JoomGallery image reference instead of the file path
 Changed: Editor button: tag options always use spaces instead of | 
 Changed: Editor button: image alt text is now dynamic tag
