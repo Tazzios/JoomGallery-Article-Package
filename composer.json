@@ -1,0 +1,17 @@
+{
+  "name": "tazzios/joomgallery-article-package",
+  "description": "JoomGallery Article Package: content plugin, editor button and media form field for JoomGallery",
+  "type": "project",
+  "license": "GPL-3.0-or-later",
+  "require-dev": {
+    "php": ">=8.1",
+    "friendsofphp/php-cs-fixer": "^3.88.0"
+  },
+  "scripts": {
+    "cs-check": "php-cs-fixer fix -vvv --dry-run --diff",
+    "cs-fix": "php-cs-fixer fix"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}
