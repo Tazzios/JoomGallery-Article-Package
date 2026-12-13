@@ -1,4 +1,4 @@
-Unreleased  
+v1.1.0 December 2026  
 Security: Content plugin: image titles are escaped in the alt attribute and in the figcaption (stored XSS); editor button escapes more characters and limits the type name  
 Security: Content plugin: visitors only see images and categories they may view (published and access level checked)  
 Security: Media form field: the AJAX endpoint checks user rights and image visibility, the token is sent via POST, and error messages are escaped  
