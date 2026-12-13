@@ -142,7 +142,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
 
             // Subject and text in the language of the recipient (administrator language, else the default one)
             $compose = function (Language $lang) use ($event, $kind, $id, $page, $who, $esc): array {
-                $subject = sprintf($lang->_('PLG_JGAL_MSG_SUBJECT_' . strtoupper($event)), $kind, $id);
+                $subject = \sprintf($lang->_('PLG_JGAL_MSG_SUBJECT_' . strtoupper($event)), $kind, $id);
                 $body    = '<p>' . $esc($lang->_('PLG_JGAL_MSG_REASON_' . strtoupper($event))) . '</p><ul>'
                     . '<li>' . $esc($lang->_('PLG_JGAL_MSG_ITEM')) . ': ' . $esc($kind . ' ' . $id) . '</li>'
                     . '<li>' . $esc($lang->_('PLG_JGAL_MSG_PAGE')) . ': ' . $esc($page) . '</li>'
@@ -345,7 +345,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-          'onContentPrepare' => 'replaceJGtags',
+            'onContentPrepare' => 'replaceJGtags',
         ];
     }
 
@@ -376,7 +376,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     public static function sortImages(array $images, string $sort, string $dir = 'asc'): array
     {
         $fields = ['ordering' => 'ordering', 'title' => 'title', 'date' => 'date', 'created' => 'created_time',
-          'id' => 'id', 'hits' => 'hits', 'downloads' => 'downloads'];
+            'id' => 'id', 'hits' => 'hits', 'downloads' => 'downloads'];
         $sort = strtolower($sort);
 
         if ($sort === 'random') {
@@ -566,7 +566,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     public static function normalizeType(string $type, string $default, array $custom = []): string
     {
         $map = ['thumbnail' => 'thumbnail', 'thumb' => 'thumbnail', 'detail' => 'detail', 'image' => 'detail',
-          'img' => 'detail', 'original' => 'original', 'orig' => 'original'];
+            'img' => 'detail', 'original' => 'original', 'orig' => 'original'];
 
         return ($map + $custom)[strtolower($type)] ?? $default;
     }
@@ -674,7 +674,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         $list->getState();
 
         $fields = ['id', 'alias', 'catid', 'title', 'description', 'filename', 'filesystem', 'author', 'date', 'hits',
-          'votes', 'votesum', 'ordering', 'created_time', 'downloads'];
+            'votes', 'votesum', 'ordering', 'created_time', 'downloads'];
         $list->setState('list.select', array_map(static fn ($f) => 'a.' . $f, $fields));
         $list->setState('filter.category', $catids);
         $list->setState('filter.access', $user->getAuthorisedViewLevels());
@@ -801,6 +801,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
 
                     $cache_id = $app->input->getInt('id', null);
                     $app->input->set('id', $catid);
+
                     // Without limit the number of images of the JoomGallery settings is shown (all with pagination)
                     if (!isset($opts['limit']) && !$use_pagination) {
                         $opts['limit'] = (string) $configs->get('jg_category_view_numb_images', 12, 'INT');
@@ -837,11 +838,12 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                     $this->wa->addInlineScript($iniJS, ['position' => 'after'], [], ['com_joomgallery.joomgrid']);
 
                     $imgsData = ['id' => '1-'.(int) $catitem->id, 'layout' => $category_class, 'items' => $catimages, 'num_columns' => (int) $num_columns,
-                      'caption_align' => $caption_align, 'image_class' => $image_class, 'image_type' => $image_type, 'lightbox_type' => $lightbox_image, 'image_link' => $image_link,
-                      'image_title' => (bool) $show_title, 'title_link' => $title_link, 'image_desc' => (bool) $show_description, 'image_date' => (bool) $show_imgdate,
-                      'image_author' => (bool) $show_imgauthor, 'image_tags' => (bool) $show_tags,
+                        'caption_align' => $caption_align, 'image_class' => $image_class, 'image_type' => $image_type, 'lightbox_type' => $lightbox_image, 'image_link' => $image_link,
+                        'image_title' => (bool) $show_title, 'title_link' => $title_link, 'image_desc' => (bool) $show_description, 'image_date' => (bool) $show_imgdate,
+                        'image_author' => (bool) $show_imgauthor, 'image_tags' => (bool) $show_tags,
                     ];
                     $output = LayoutHelper::render('joomgallery.grids.images', $imgsData, null, ['component' => 'com_joomgallery']);
+
                     // Loaded-class script: once per page, in its own scope
                     if (!$this->loadScriptAdded) {
                         $this->loadScriptAdded = true;
@@ -851,7 +853,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                             "    var mark = function () { var box = image.closest('.jg-image'); if (box) { box.classList.add('loaded'); } };\n" .
                             "    if (image.complete) { mark(); } else { image.addEventListener('load', mark); }\n" .
                             "  });\n" .
-                            "});"
+                            '});'
                         );
                     }
                 }

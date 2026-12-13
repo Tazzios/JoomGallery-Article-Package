@@ -12,7 +12,7 @@ namespace Tazzios\Plugin\Content\Joomgallery\Field;
 use Joomla\CMS\Form\Field\CheckboxesField;
 
 // phpcs:disable PSR1.Files.SideEffects
-\defined('_JEXEC') or die;
+\defined('_JEXEC') || die;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
