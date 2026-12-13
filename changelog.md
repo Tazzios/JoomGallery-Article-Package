@@ -7,9 +7,8 @@ Changed: Technical package identifier pkg_joomgalleryarticle is now pkg_joomgart
 Changed: Content plugin: tags are only replaced in allowed places, set by checkboxes, Other places (advanced) and a maximum number of tags per page  
 Changed: Content plugin: separate messages for missing, no access and failed images and categories  
 Changed: Content plugin: category images are limited for performance  
-Changed: Content plugin settings: explanations use the Toggle Inline Help, with a tip at the top of both tabs  
+Changed: Content plugin settings: explanations use the Toggle Inline Help  
 New: Content plugin: problems with a tag are reported to administrators as private messages, with settings.  
-New: Translations of the new content plugin strings in all languages  
 
 v1.0.1 December 2026  
 Fixed: Media form field: the media plugin now stores the JoomGallery image reference instead of the file path  
