@@ -58,3 +58,19 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/js/*.test.js
+
+  php-cs-fixer:
+    name: PHP-CS-Fixer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-ansi --no-interaction --no-progress
+      - name: Run PHP-CS-Fixer
+        env:
+          PHP_CS_FIXER_IGNORE_ENV: true
+        run: ./vendor/bin/php-cs-fixer fix -vvv --dry-run --diff

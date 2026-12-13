@@ -8,14 +8,14 @@
  * @license     GNU General Public License version 3 or later; see LICENSE
  */
 
-\defined('_JEXEC') or die;
+\defined('_JEXEC') || die;
 
-use Tazzios\Plugin\System\Joomgallerymediafield\Extension\JoomMediaFormField;
 use Joomla\CMS\Extension\PluginInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
+use Tazzios\Plugin\System\Joomgallerymediafield\Extension\JoomMediaFormField;
 
 return new class () implements ServiceProviderInterface {
     public function register(Container $container): void

@@ -8,13 +8,13 @@
 
 \defined('_JEXEC') || die;
 
-use Tazzios\Plugin\Content\Joomgallery\Extension\JoomGalleryPlugin;
 use Joomla\CMS\Extension\PluginInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 use Joomla\Event\DispatcherInterface;
+use Tazzios\Plugin\Content\Joomgallery\Extension\JoomGalleryPlugin;
 
 return new class () implements ServiceProviderInterface {
   public function register(Container $container): void
