@@ -69,12 +69,21 @@ function setManifestVersion(xml, version, date) {
     .replace(/<creationDate>[^<]*<\/creationDate>/, `<creationDate>${date}</creationDate>`);
 }
 
-// Turns the "Unreleased" heading into "v<version> <date>". Fails when there is
-// no Unreleased section or it is empty, so a release always has notes.
+// Turns the "Unreleased" heading into "v<version> <date>". Without an Unreleased section
+// a section for this version that is already there is kept as it is. Fails when neither
+// exists or the section is empty, so a release always has notes.
 function releaseChangelog(text, version, date) {
   const lines = text.split(/\r?\n/);
   const i = lines.findIndex((l) => /^unreleased\s*$/i.test(l.trim()));
-  if (i === -1) throw new Error('changelog.md has no "Unreleased" section');
+
+  if (i === -1) {
+    const re = new RegExp(`^v${version.replace(/\./g, '\\.')}(\\s|$)`, 'i');
+    const existing = lines.findIndex((l) => re.test(l.trim()));
+    if (existing === -1) throw new Error(`changelog.md has no "Unreleased" section or section for v${version}`);
+    if (!sectionLines(lines, existing).some((l) => l.trim())) throw new Error(`the v${version} section of changelog.md is empty`);
+    return text;
+  }
+
   const body = sectionLines(lines, i);
   if (!body.some((l) => l.trim())) throw new Error('the Unreleased section of changelog.md is empty');
   lines[i] = `v${version} ${date}  `;
