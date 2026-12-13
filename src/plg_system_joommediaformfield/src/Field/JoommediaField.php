@@ -59,9 +59,9 @@ class JoommediaField extends MediaField
 
         // Place the button right after the core "Select" button
         $count = 0;
-        $html  = preg_replace(
+        $html  = preg_replace_callback(
             '~(<button[^>]*class="[^"]*\bbutton-select\b[^"]*"[^>]*>.*?</button>)~s',
-            '$1' . $button,
+            static fn (array $m): string => $m[1] . $button,
             $html,
             1,
             $count
@@ -95,8 +95,8 @@ class JoommediaField extends MediaField
         $doc->addScriptOptions('plg_system_joommediaformfield', [
             'modalUrl'   => Uri::base(true)
                 . '/index.php?option=com_joomgallery&view=images&layout=modal&tmpl=component&required=1&field=joommedia',
-            'ajaxUrl'    => Uri::base(true) . '/index.php?option=com_ajax&group=system&plugin=joommediaformfield&format=json&'
-                . Session::getFormToken() . '=1',
+            'ajaxUrl'    => Uri::base(true) . '/index.php?option=com_ajax&group=system&plugin=joommediaformfield&format=json',
+            'token'      => Session::getFormToken(),
             'modalTitle' => Text::_('PLG_SYSTEM_JOOMMEDIAFORMFIELD_MODAL_TITLE'),
         ]);
 

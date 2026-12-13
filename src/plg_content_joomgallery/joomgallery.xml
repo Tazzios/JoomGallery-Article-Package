@@ -33,8 +33,10 @@
         <language tag="fa-IR">language/fa-IR/plg_content_joomgallery.sys.ini</language>
     </languages>
     <config>
-      <fields name="params">
+      <fields name="params" addfieldprefix="Tazzios\Plugin\Content\Joomgallery\Field">
          <fieldset name="basic">
+            <field name="inline_help_tip" type="note" class="alert alert-info"
+               description="PLG_JGALLERY_INLINE_HELP_TIP"/>
             <field name="accept_legacy_tags"
                type="radio"
                class="btn-group btn-group-yesno"
@@ -45,6 +47,55 @@
                <option value="0">JNO</option>
                <option value="1">JYES</option>
             </field>
+            <field name="places" type="verticalcheckboxes" default="article,category,featured,module"
+               label="PLG_JGALLERY_PLACES_LABEL" description="PLG_JGALLERY_PLACES_DESC">
+               <option value="article">PLG_JGALLERY_PLACE_ARTICLE_LABEL</option>
+               <option value="category">PLG_JGALLERY_PLACE_CATEGORY_LABEL</option>
+               <option value="featured">PLG_JGALLERY_PLACE_FEATURED_LABEL</option>
+               <option value="module">PLG_JGALLERY_PLACE_MODULE_LABEL</option>
+               <option value="contact">PLG_JGALLERY_PLACE_CONTACT_LABEL</option>
+            </field>
+            <field name="contexts"
+               type="textarea"
+               rows="4"
+               filter="string"
+               default=""
+               label="PLG_JGALLERY_CONTEXTS_LABEL"
+               description="PLG_JGALLERY_CONTEXTS_DESC"
+            />
+            <field name="max_tags"
+               type="number"
+               default="50"
+               min="0"
+               max="1000"
+               filter="integer"
+               label="PLG_JGALLERY_MAX_TAGS_LABEL"
+               description="PLG_JGALLERY_MAX_TAGS_DESC"
+            />
+          </fieldset>
+          <fieldset name="notify" label="PLG_JGALLERY_NOTIFY_FIELDSET">
+            <field name="inline_help_tip_notify" type="note" class="alert alert-info"
+               description="PLG_JGALLERY_INLINE_HELP_TIP"/>
+            <field name="notify" type="radio" class="btn-group btn-group-yesno" default="1"
+               label="PLG_JGALLERY_NOTIFY_LABEL" description="PLG_JGALLERY_NOTIFY_DESC">
+               <option value="0">JNO</option>
+               <option value="1">JYES</option>
+            </field>
+            <field name="notify_events" type="verticalcheckboxes" default="missing,norights,error"
+               label="PLG_JGALLERY_NOTIFY_EVENTS_LABEL" description="PLG_JGALLERY_NOTIFY_EVENTS_DESC" showon="notify:1">
+               <option value="missing">PLG_JGALLERY_NOTIFY_EVENT_MISSING</option>
+               <option value="norights">PLG_JGALLERY_NOTIFY_EVENT_NORIGHTS</option>
+               <option value="error">PLG_JGALLERY_NOTIFY_EVENT_ERROR</option>
+            </field>
+            <field name="notify_groups" type="usergrouplist" multiple="true" default="8"
+               label="PLG_JGALLERY_NOTIFY_GROUPS_LABEL" description="PLG_JGALLERY_NOTIFY_GROUPS_DESC"
+               showon="notify:1"/>
+            <field name="notify_hours" type="number" default="24" min="0" max="720" filter="integer"
+               label="PLG_JGALLERY_NOTIFY_HOURS_LABEL" description="PLG_JGALLERY_NOTIFY_HOURS_DESC"
+               showon="notify:1"/>
+            <field name="notify_max_day" type="number" default="10" min="0" max="1000" filter="integer"
+               label="PLG_JGALLERY_NOTIFY_MAXDAY_LABEL" description="PLG_JGALLERY_NOTIFY_MAXDAY_DESC"
+               showon="notify:1"/>
           </fieldset>
        </fields>
     </config>

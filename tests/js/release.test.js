@@ -8,7 +8,7 @@ const path = require('node:path');
 const release = require('../../tools/release.js');
 
 test('components.json matches the package manifest and src/', () => {
-  const xml = fs.readFileSync(path.join(release.ROOT, 'pkg_joomgalleryarticle.xml'), 'utf8');
+  const xml = fs.readFileSync(path.join(release.ROOT, 'pkg_joomgarticle.xml'), 'utf8');
   const listed = [...xml.matchAll(/<file [^>]*>([^<]+)\.zip<\/file>/g)].map((m) => m[1]).sort();
   assert.deepStrictEqual(release.SOURCES.map((c) => c.dir).sort(), listed);
   for (const c of release.SOURCES) assert.ok(fs.existsSync(path.join(release.ROOT, 'src', c.dir, c.element + '.xml')));
@@ -32,9 +32,9 @@ test('prepare turns Unreleased into a version section', () => {
 
 test('update entry has the package element, sha256 and download url', () => {
   const xml = release.addUpdate('<?xml version="1.0"?>\n<updates>\n</updates>\n', '1.0.0', 'a'.repeat(64));
-  assert.match(xml, /<element>pkg_joomgalleryarticle<\/element>/);
+  assert.match(xml, /<element>pkg_joomgarticle<\/element>/);
   assert.match(xml, /<sha256>a{64}<\/sha256>/);
-  assert.ok(xml.includes(`/releases/download/v1.0.0/pkg_joomgalleryarticle-1.0.0.zip`));
+  assert.ok(xml.includes(`/releases/download/v1.0.0/pkg_joomgarticle-1.0.0.zip`));
 });
 
 test('zip writes a readable archive', () => {

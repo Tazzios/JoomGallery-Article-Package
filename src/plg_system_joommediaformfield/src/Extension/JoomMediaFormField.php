@@ -108,7 +108,7 @@ final class JoomMediaFormField extends CMSPlugin implements SubscriberInterface
     /**
      * Returns the media field value for a JoomGallery image.
      *
-     * Called via index.php?option=com_ajax&group=system&plugin=joommediaformfield&format=json&id=<image id>&<token>=1
+     * Called with POST to index.php?option=com_ajax&group=system&plugin=joommediaformfield&format=json, body: id=<image id>&<token>=1 (the token is not in the URL)
      *
      * @param   AjaxEvent  $event  The event
      *
@@ -121,13 +121,20 @@ final class JoomMediaFormField extends CMSPlugin implements SubscriberInterface
         $app   = $this->getApplication();
         $input = $app->getInput();
 
-        if (!Session::checkToken('get')) {
+        if (!Session::checkToken('post')) {
             throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
         }
 
         $user = $app->getIdentity();
 
         if (!$user || $user->guest) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        // Only users who can write articles may pick an image
+        if (!$user->authorise('core.create', 'com_content')
+            && !$user->authorise('core.edit', 'com_content')
+            && !$user->authorise('core.edit.own', 'com_content')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -151,6 +158,20 @@ final class JoomMediaFormField extends CMSPlugin implements SubscriberInterface
             throw new \InvalidArgumentException(Text::_('PLG_SYSTEM_JOOMMEDIAFORMFIELD_ERROR_IMAGE_NOT_FOUND'), 404);
         }
 
+        // The image (and its category) must be published and visible to this user.
+        // Same 404 as for a missing image, so nothing leaks about private images.
+        $levels  = $user->getAuthorisedViewLevels();
+        $visible = (int) $image->published === 1 && \in_array((int) $image->access, $levels, true);
+
+        if ($visible && !empty($image->catid)) {
+            $category = JoomHelper::getRecord('category', (int) $image->catid);
+            $visible  = $category && (int) $category->published === 1 && \in_array((int) $category->access, $levels, true);
+        }
+
+        if (!$visible) {
+            throw new \InvalidArgumentException(Text::_('PLG_SYSTEM_JOOMMEDIAFORMFIELD_ERROR_IMAGE_NOT_FOUND'), 404);
+        }
+
         // Relative system path, e.g. /images/joomgallery/details/<category path>/<filename>
         $path = JoomHelper::getImg($image, $type, false, false);
         $path = ltrim(str_replace('\\', '/', (string) $path), '/');
@@ -165,8 +186,6 @@ final class JoomMediaFormField extends CMSPlugin implements SubscriberInterface
 
         $event->addResult([
             'id'    => (int) $image->id,
-            'title' => (string) $image->title,
-            'path'  => $path,
             'value' => $value,
         ]);
     }

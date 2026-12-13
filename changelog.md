@@ -1,3 +1,15 @@
+Unreleased  
+Security: Content plugin: image titles are escaped in the alt attribute and in the figcaption (stored XSS); editor button escapes more characters and limits the type name  
+Security: Content plugin: visitors only see images and categories they may view (published and access level checked)  
+Security: Media form field: the AJAX endpoint checks user rights and image visibility, the token is sent via POST, and error messages are escaped  
+Security: Content plugin: type whitelist, JSON escaping, and the inline script is added only once  
+Changed: Technical package identifier pkg_joomgalleryarticle is now pkg_joomgarticle (display name stays JoomGallery Article Package)  
+Changed: Content plugin: tags are only replaced in allowed places, set by checkboxes, Other places (advanced) and a maximum number of tags per page  
+Changed: Content plugin: separate messages for missing, no access and failed images and categories  
+Changed: Content plugin: category images are limited for performance  
+Changed: Content plugin settings: explanations use the Toggle Inline Help  
+New: Content plugin: problems with a tag are reported to administrators as private messages, with settings.  
+
 v1.0.1 December 2026  
 Fixed: Media form field: the media plugin now stores the JoomGallery image reference instead of the file path  
 Changed: Editor button: tag options always use spaces instead of |  

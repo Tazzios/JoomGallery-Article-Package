@@ -15,6 +15,8 @@ namespace Tazzios\Plugin\Content\Joomgallery\Extension;
 use Joomgallery\Component\Joomgallery\Administrator\Helper\JoomHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Language;
+use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -25,6 +27,320 @@ use Joomla\Event\SubscriberInterface;
 class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
 {
     protected $wa = false;
+
+    /** Why the last checked image is not shown: not_available, no_permission or load_error (language keys). */
+    protected string $problem = 'not_available';
+
+    /** Highest number of images a tag can show. */
+    public const MAX_LIMIT = 200;
+
+    /** Tags handled so far on this page (see the max_tags setting). */
+    protected int $tagCount = 0;
+
+    /** True when the script that marks loaded images is on the page. */
+    protected bool $loadScriptAdded = false;
+
+    /** Places that can be ticked in the settings (setting 'places'): value => context. */
+    public const PLACES = [
+        'article'  => 'com_content.article',
+        'category' => 'com_content.category',
+        'featured' => 'com_content.featured',
+        'module'   => 'mod_custom.content',
+        'contact'  => 'com_contact.contact',
+    ];
+
+    /** Places that are ticked when the setting was never saved. */
+    public const DEFAULT_PLACES = ['article', 'category', 'featured', 'module'];
+
+    /** Contexts handled when no switch is set (the places that default to on). */
+    public const DEFAULT_CONTEXTS = ['com_content.article', 'com_content.category', 'com_content.featured', 'mod_custom.content'];
+
+    /**
+     * True when the context is in the list of switched-on places ($places, default: DEFAULT_CONTEXTS) or in the
+     * extra list (separated by lines, spaces or commas). A '*' in the extra list allows every context.
+     */
+    public static function contextAllowed(string $context, string $extra = '', ?array $places = null): bool
+    {
+        $allowed = array_merge($places ?? self::DEFAULT_CONTEXTS, preg_split('/[\s,]+/', trim($extra), -1, PREG_SPLIT_NO_EMPTY));
+
+        return \in_array($context, $allowed, true) || \in_array('*', $allowed, true);
+    }
+
+    /** Contexts of the places that are ticked in the settings (setting never saved = the default places). */
+    protected function enabledPlaces(): array
+    {
+        $chosen = $this->params->get('places', null);
+        $chosen = $chosen === null ? self::DEFAULT_PLACES : (array) $chosen;
+
+        return array_values(array_filter(array_map(static fn ($p) => self::PLACES[$p] ?? null, $chosen)));
+    }
+
+    /**
+     * Counts a tag and tells whether it may still be handled (max_tags setting, 0 = no limit).
+     */
+    protected function tagAllowed(): bool
+    {
+        $max = (int) $this->params->get('max_tags', 50);
+
+        return $max <= 0 || ++$this->tagCount <= $max;
+    }
+
+    /**
+     * True when the current visitor may see the record (image or category):
+     * published and an access level of this visitor. A record that is not found is not shown.
+     */
+    protected function canView($record): bool
+    {
+        if (!$record || empty($record->id)) {
+            return false;
+        }
+
+        $levels = Factory::getApplication()->getIdentity()->getAuthorisedViewLevels();
+
+        return (int) ($record->published ?? 0) === 1 && \in_array((int) ($record->access ?? 0), $levels, true);
+    }
+
+    /**
+     * Reports a problem to the administrators (visitors only see the fixed text).
+     */
+    protected function report(string $message, string $event = '', string $kind = '', int $id = 0): void
+    {
+        if ($event !== '') {
+            $this->notifyAdmins($event, $kind, $id, $message);
+        }
+    }
+
+    /**
+     * Sends a private message (Users > Private Messages) to the administrators chosen in the plugin
+     * settings. Settings: notify (on/off), notify_events (which situations: missing, norights, error), notify_groups (recipients),
+     * notify_hours (the same record is reported at most once in that time; 0 = every time) and
+     * notify_max_day (most reports per day in total; 0 = no limit). What was sent is kept in a small
+     * file in the Joomla tmp folder. Never throws: a failing notification must not break the page.
+     *
+     * @param  string  $event  norights, missing or error
+     * @param  string  $kind   image or category
+     */
+    protected function notifyAdmins(string $event, string $kind, int $id, string $detail): void
+    {
+        try {
+            if (!$this->params->get('notify', 1) || !\in_array($event, (array) $this->params->get('notify_events', ['missing', 'norights', 'error']), true)) {
+                return;
+            }
+
+            $groups = array_filter(array_map('intval', (array) $this->params->get('notify_groups', [8])));
+
+            if (!$groups || !$this->reportAllowed($kind . ':' . $id . ':' . $event)) {
+                return;
+            }
+
+            $db   = Factory::getContainer()->get('DatabaseDriver');
+            $page = \Joomla\CMS\Uri\Uri::current();
+            $user = Factory::getApplication()->getIdentity();
+            $who  = $user && !$user->guest ? 'user ' . (int) $user->id : 'guest';
+
+            $esc = static fn (string $t): string => htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
+
+            // Subject and text in the language of the recipient (administrator language, else the default one)
+            $compose = function (Language $lang) use ($event, $kind, $id, $page, $who, $esc): array {
+                $subject = sprintf($lang->_('PLG_JGAL_MSG_SUBJECT_' . strtoupper($event)), $kind, $id);
+                $body    = '<p>' . $esc($lang->_('PLG_JGAL_MSG_REASON_' . strtoupper($event))) . '</p><ul>'
+                    . '<li>' . $esc($lang->_('PLG_JGAL_MSG_ITEM')) . ': ' . $esc($kind . ' ' . $id) . '</li>'
+                    . '<li>' . $esc($lang->_('PLG_JGAL_MSG_PAGE')) . ': ' . $esc($page) . '</li>'
+                    . '<li>' . $esc($lang->_('PLG_JGAL_MSG_VISITOR')) . ': ' . $esc($who) . '</li>'
+                    . '</ul>';
+
+                return [$subject, $body];
+            };
+            $languages = [];
+            $default   = (string) ComponentHelper::getParams('com_languages')->get('administrator', 'en-GB');
+
+            $query = (method_exists($db, 'createQuery') ? $db->createQuery() : $db->getQuery(true))
+                ->select('DISTINCT ' . $db->quoteName('u.id'))
+                ->from($db->quoteName('#__users', 'u'))
+                ->join('INNER', $db->quoteName('#__user_usergroup_map', 'm') . ' ON m.user_id = u.id')
+                ->whereIn($db->quoteName('m.group_id'), $groups)
+                ->where($db->quoteName('u.block') . ' = 0');
+
+            foreach ($db->setQuery($query)->loadColumn() as $userId) {
+                $to = \Joomla\CMS\User\User::getInstance((int) $userId);
+
+                // Only people who can open the private messages
+                if (!$to->authorise('core.login.admin') || !$to->authorise('core.manage', 'com_messages')) {
+                    continue;
+                }
+
+                $tag = (string) ($to->getParam('admin_language') ?: $default);
+
+                if (!isset($languages[$tag])) {
+                    try {
+                        $lang = Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage($tag, false);
+                        $lang->load('plg_content_joomgallery', JPATH_ADMINISTRATOR);
+                        $lang->load('plg_content_joomgallery', JPATH_PLUGINS . '/content/joomgallery');
+                    }
+                    catch (\Throwable $e) {
+                        $lang = Factory::getApplication()->getLanguage();
+                    }
+
+                    $languages[$tag] = $compose($lang);
+                }
+
+                [$subject, $body] = $languages[$tag];
+
+                $row = (object) [
+                    'user_id_from' => (int) $userId,
+                    'user_id_to'   => (int) $userId,
+                    'date_time'    => Factory::getDate()->toSql(),
+                    'state'        => 0,
+                    'priority'     => 0,
+                    'subject'      => $subject,
+                    'message'      => $body,
+                ];
+                $db->insertObject('#__messages', $row);
+            }
+        }
+        catch (\Throwable $e) {
+            // Do not break the page
+        }
+    }
+
+    /**
+     * True when this record may be reported now, and notes it: not within notify_hours of the last report
+     * of the same record and under notify_max_day reports in the last 24 hours. The state is a small
+     * JSON file in the Joomla tmp folder.
+     */
+    protected function reportAllowed(string $key): bool
+    {
+        $file   = rtrim((string) Factory::getApplication()->get('tmp_path'), '/\\') . '/plg_content_joomgallery_notify.json';
+        $hours  = (int) $this->params->get('notify_hours', 24);
+        $maxDay = (int) $this->params->get('notify_max_day', 10);
+        $now    = time();
+        $handle = @fopen($file, 'c+');
+
+        if (!$handle) {
+            return false;
+        }
+
+        try {
+            flock($handle, LOCK_EX);
+            $state = json_decode((string) stream_get_contents($handle), true);
+            $state = \is_array($state) ? $state : [];
+            $sent  = \is_array($state['sent'] ?? null) ? $state['sent'] : [];
+
+            // Forget what is older than a day or the interval, whichever is longer
+            $keep = max(86400, $hours * 3600);
+            $sent = array_filter($sent, static fn ($t) => \is_int($t) && $t > $now - $keep);
+
+            $lastDay = \count(array_filter($sent, static fn ($t) => $t > $now - 86400));
+
+            if (($hours > 0 && isset($sent[$key]) && $sent[$key] > $now - $hours * 3600) || ($maxDay > 0 && $lastDay >= $maxDay)) {
+                return false;
+            }
+
+            $sent[$key] = $now;
+            ftruncate($handle, 0);
+            rewind($handle);
+            fwrite($handle, json_encode(['sent' => $sent]));
+
+            return true;
+        }
+        finally {
+            flock($handle, LOCK_UN);
+            fclose($handle);
+        }
+    }
+
+    /**
+     * Reports why a record is not shown: missing (removed or not published) or no rights (access level).
+     * Returns true when the record may be shown.
+     */
+    protected function checkRecord($record, string $kind, int $id): bool
+    {
+        if (!$record || empty($record->id) || (int) ($record->published ?? 0) !== 1) {
+            $this->report(ucfirst($kind) . ' ' . $id . ' requested in a tag but it does not exist or is not published', 'missing', $kind, $id);
+
+            return false;
+        }
+
+        if (!$this->canView($record)) {
+            $this->report(ucfirst($kind) . ' ' . $id . ' requested in a tag but it is not accessible for this visitor (access level)', 'norights', $kind, $id);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Loads an image by id: null when it does not exist, false when loading failed (reported).
+     */
+    protected function loadImage(int $id)
+    {
+        try {
+            return JoomHelper::getRecord('image', $id) ?: null;
+        }
+        catch (\Throwable $e) {
+            $this->report('Image ' . $id . ' could not be loaded: ' . $e->getMessage(), 'error', 'image', $id);
+
+            return false;
+        }
+    }
+
+    /**
+     * True when the visitor may see the image and its category.
+     */
+    protected function canViewImage($image, int $id = 0): bool
+    {
+        if ($image === false) {
+            $this->problem = 'load_error';
+
+            return false;
+        }
+
+        if (!$this->checkRecord($image, 'image', $id)) {
+            $this->problem = self::visitorProblem($image);
+
+            return false;
+        }
+
+        try {
+            $category = JoomHelper::getRecord('category', (int) $image->catid);
+        }
+        catch (\Throwable $e) {
+            $this->report('Category ' . (int) $image->catid . ' of image ' . $id . ' could not be loaded: ' . $e->getMessage(), 'error', 'category', (int) $image->catid);
+            $this->problem = 'load_error';
+
+            return false;
+        }
+
+        if (!$this->checkRecord($category, 'category', (int) $image->catid)) {
+            $this->problem = self::visitorProblem($category);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /** not_available (missing or unpublished) or no_permission (access level), for a record the visitor may not see. */
+    protected static function visitorProblem($record): string
+    {
+        return (!$record || empty($record->id) || (int) ($record->published ?? 0) !== 1) ? 'not_available' : 'no_permission';
+    }
+
+    /** Fixed message for the visitor about the last problem; $kind is image or category. */
+    protected function problemMessage(string $kind): string
+    {
+        return Text::_('PLG_JGAL_' . strtoupper($kind) . '_' . strtoupper($this->problem));
+    }
+
+    /**
+     * Makes text from the database safe to place in a tag-processed page: no { or } so a title
+     * can not become a tag itself (the tags are replaced one kind after the other).
+     */
+    protected static function safeText(string $text): string
+    {
+        return strtr(htmlspecialchars($text, ENT_QUOTES, 'UTF-8'), ['{' => '&#123;', '}' => '&#125;']);
+    }
 
     public static function getSubscribedEvents(): array
     {
@@ -108,7 +424,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
             shuffle($images);
         }
 
-        $limit = (int) ($opts['limit'] ?? 0);
+        $limit = min(self::MAX_LIMIT, (int) ($opts['limit'] ?? 0));
 
         return $limit > 0 ? \array_slice($images, 0, $limit) : $images;
     }
@@ -128,16 +444,14 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                 $type = 'image';
                 $opts = self::parseOptions($match[2]);
 
+                    // Only the known types: anything else would put free text in the route
                     if (isset($opts['type'])) {
-                        $type = $opts['type'];
-
-                        if ($type == 'img') $type = 'image';
-
-                        if ($type == 'thumb') $type = 'thumbnail';
+                        $type = self::normalizeType($opts['type'], 'image', $this->imageTypes());
+                        $type = $type === 'detail' ? 'image' : $type;
                     }
 
                     if (($opts['view'] ?? '') == 'category') $type = 'category';
-                    $output = 'href="'.JoomHelper::getViewRoute($type, $match[1]).'"';
+                    $output = 'href="'.htmlspecialchars((string) JoomHelper::getViewRoute($type, $match[1]), ENT_QUOTES, 'UTF-8').'"';
                 $text = str_replace($match[0], $output, $text);
             }
         }
@@ -147,7 +461,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         {
             foreach($matches as $match)
             {
-            $output = 'href="'.JoomHelper::getViewRoute('category', $match[1]).'"';
+            $output = 'href="'.htmlspecialchars((string) JoomHelper::getViewRoute('category', $match[1]), ENT_QUOTES, 'UTF-8').'"';
                 $text = str_replace($match[0], $output, $text);
             }
         }
@@ -161,15 +475,15 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         {
             foreach($matches as $match)
             {
-                $image = JoomHelper::getRecord('image', $match[1]);
+                $image = $this->tagAllowed() ? $this->loadImage((int) $match[1]) : null;
 
-                if(!\is_null($image))
+                if($this->canViewImage($image, (int) $match[1]))
                 {
-                    $output = 'alt="'.$image->title.'"';
+                    $output = 'alt="'.self::safeText((string) $image->title).'"';
                 }
                 else
                 {
-                    $output = 'alt="'.Text::_('PLG_JGAL_IMAGE_NOT_DISPLAYABLE').'"';
+                    $output = 'alt="'.htmlspecialchars($this->problemMessage('image'), ENT_QUOTES, 'UTF-8').'"';
                 }
                 $text = str_replace($match[0], $output, $text);
             }
@@ -196,14 +510,10 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                     $linked = true;
                     $image = null;
 
-                    try {
-                        $image = JoomHelper::getRecord('image', $match[1]);
-                    }
-                    catch (\Exception $e) {
-                        Factory::getApplication()->enqueueMessage($e->getMessage(), 'error');
-                    }
+                    $image = $this->tagAllowed() ? $this->loadImage((int) $match[1]) : null;
 
-                    if($image)
+                    // Not published or no access for this visitor: same message as for a missing image
+                    if($this->canViewImage($image, (int) $match[1]))
                     {
                         $figclass = 'joom-image text-center';
                         $opts = self::parseOptions($match[2]);
@@ -230,17 +540,17 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                     // NB: joom-image has width:100% which prevents floating; check other classes?
                     $output = "<figure class=\"figure $figclass\">\n";
 
-                    if ($linked) $output .= '<a href="'.JoomHelper::getViewRoute('image', $match[1]).'">';
-                    $output .= '<img src="'.$imageurl.'" class="figure-img img-fluid rounded"'.self::sizeStyle($opts).' alt="'.htmlspecialchars((string) $image->title, ENT_QUOTES).'">'."\n";
+                    if ($linked) $output .= '<a href="'.htmlspecialchars((string) JoomHelper::getViewRoute('image', $match[1]), ENT_QUOTES, 'UTF-8').'">';
+                    $output .= '<img src="'.htmlspecialchars((string) $imageurl, ENT_QUOTES, 'UTF-8').'" class="figure-img img-fluid rounded"'.self::sizeStyle($opts).' alt="'.self::safeText((string) $image->title).'">'."\n";
 
                     if ($linked) $output .= '</a>';
 
-                    if (isset($opts['caption'])) $output .= '<figcaption class="figure-caption '.$caption_align.'">'."{$image->title}</figcaption>\n";
+                    if (isset($opts['caption'])) $output .= '<figcaption class="figure-caption '.htmlspecialchars((string) $caption_align, ENT_QUOTES, 'UTF-8').'">'.self::safeText((string) $image->title)."</figcaption>\n";
                     $output .= "</figure>\n";
                 }
                 else
                 {
-                    $output = '<p><b>'.Text::_('PLG_JGAL_IMAGE_NOT_DISPLAYABLE').'</b></p>';
+                    $output = '<p><b>'.htmlspecialchars($this->problemMessage('image'), ENT_QUOTES, 'UTF-8').'</b></p>';
                 }
 
                 $text = str_replace($match[0], $output, $text);
@@ -340,7 +650,8 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
             ->from($db->quoteName('#__joomgallery_categories', 'c'))
             ->join('INNER', $db->quoteName('#__joomgallery_categories', 'p') . ' ON c.lft > p.lft AND c.rgt < p.rgt')
             ->whereIn($db->quoteName('p.id'), $ids)
-            ->where($db->quoteName('c.published') . ' = 1');
+            ->where($db->quoteName('c.published') . ' = 1')
+            ->whereIn($db->quoteName('c.access'), Factory::getApplication()->getIdentity()->getAuthorisedViewLevels());
         $db->setQuery($query);
 
         return array_map('intval', $db->loadColumn());
@@ -369,7 +680,9 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         $list->setState('filter.access', $user->getAuthorisedViewLevels());
         $list->setState('filter.published', 1);
         $list->setState('filter.showunapproved', 0);
-        $list->setState('list.limit', '0');
+        // Everything is only needed when the list is sorted, cut or shuffled afterwards; otherwise the limit goes in the query
+        $needsAll = isset($opts['sort']) || isset($opts['top']) || ($opts['shuffle'] ?? '0') !== '0';
+        $list->setState('list.limit', $needsAll ? '5000' : (string) max(1, min(1000, (int) ($opts['fetchlimit'] ?? 1000))));
         $list->setState('list.start', 0);
         $list->setState('list.ordering', '');
         $list->setState('list.fullordering', $configs->get('jg_category_view_ord_images', 'a.date ASC', 'STRING'));
@@ -389,6 +702,32 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         {
             foreach($matches as $match)
             {
+                try {
+                    $output = $this->renderCatTag($match);
+                }
+                catch (\Throwable $e) {
+                    // No exception text for visitors
+                    $this->report('Category tag {joomgallerycat:' . $match[1] . '} failed: ' . $e->getMessage(), 'error', 'category', (int) $match[1]);
+                    $this->problem = 'load_error';
+                    $output = $this->problemMessage('category');
+                }
+
+                $text = str_replace($match[0], $output, $text);
+            }
+        }
+    }
+
+    /**
+     * Output for one {joomgallerycat:...} tag.
+     */
+    protected function renderCatTag(array $match): string
+    {
+        {
+            {
+                if (!$this->tagAllowed()) {
+                    return '';
+                }
+
                 $app = \Joomla\CMS\Factory::getApplication();
                 $joomgallery = $app->bootComponent('com_joomgallery')->getMVCFactory();
 
@@ -429,11 +768,11 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
 
                 $opts = self::parseOptions($match[2]);
 
-                if (isset($opts['columns'])) $num_columns = (int) $opts['columns'];
+                if (isset($opts['columns'])) $num_columns = max(1, min(12, (int) $opts['columns']));
 
                 if (isset($opts['type'])) $image_type = self::normalizeType($opts['type'], $image_type, $this->imageTypes());
 
-                if (!\is_null($catitem = $catModel->item))
+                if (!\is_null($catitem = $catModel->item) && $this->canView($catitem))
                 {
                     // Import CSS & JS
                     if($subcategory_class == 'masonry' || $category_class == 'masonry')
@@ -462,31 +801,37 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
 
                     $cache_id = $app->input->getInt('id', null);
                     $app->input->set('id', $catid);
-                    $catimages = $this->fetchImages($catModel, $catids, $opts, $configs);
-                    $app->input->set('id', $cache_id);
-
                     // Without limit the number of images of the JoomGallery settings is shown (all with pagination)
                     if (!isset($opts['limit']) && !$use_pagination) {
                         $opts['limit'] = (string) $configs->get('jg_category_view_numb_images', 12, 'INT');
                     }
 
+                    $opts['limit'] = (string) min(self::MAX_LIMIT, (int) $opts['limit']);
+                    // Plain list: the query gets the limit. Otherwise (sort/top/shuffle) all are loaded, but never more than 1000.
+                    $opts['fetchlimit'] = (int) $opts['limit'] > 0 ? (string) (int) $opts['limit'] : '1000';
+                    $catimages = $this->fetchImages($catModel, $catids, $opts, $configs);
+                    $app->input->set('id', $cache_id);
+
                     $catimages = self::selectImages($catimages, $opts);
                     $numb_images = \count($catimages);
 
                     // Add and initialize the grid script
-                    $iniJS  = 'window.joomGrid["1-'.$catitem->id.'"] = {';
-                    $iniJS .= '  itemid: "1-' . $catitem->id . '",';
-                    $iniJS .= '  pagination: ' . $use_pagination . ',';
-                    $iniJS .= '  layout: "' . $category_class . '",';
-                    $iniJS .= '  num_columns: ' . $num_columns . ',';
-                    $iniJS .= '  numb_images: ' . $numb_images . ',';
-                    $iniJS .= '  reloaded_images: ' . $reloaded_images . ',';
-                    $iniJS .= '  lightbox: ' . ($lightbox ? 'true' : 'false') . ',';
-                    $iniJS .= '  lightbox_params: {container: "lightgallery-1-'.$catitem->id.'", selector: ".lightgallery-item"},';
-                    $iniJS .= '  thumbnails: ' . ($lightbox_thumbnails ? 'true' : 'false') . ',';
-                    $iniJS .= '  zoom: ' . ($lightbox_zoom ? 'true' : 'false') . ',';
-                    $iniJS .= '  justified: {height: '.$justified_height.', gap: '.$justified_gap.'}';
-                    $iniJS .= '};';
+                    $gridId = '1-' . (int) $catitem->id;
+                    $grid   = [
+                        'itemid'          => $gridId,
+                        'pagination'      => (int) $use_pagination,
+                        'layout'          => (string) $category_class,
+                        'num_columns'     => (int) $num_columns,
+                        'numb_images'     => (int) $numb_images,
+                        'reloaded_images' => (int) $reloaded_images,
+                        'lightbox'        => (bool) $lightbox,
+                        'lightbox_params' => ['container' => 'lightgallery-' . $gridId, 'selector' => '.lightgallery-item'],
+                        'thumbnails'      => (bool) $lightbox_thumbnails,
+                        'zoom'            => (bool) $lightbox_zoom,
+                        'justified'       => ['height' => (int) $justified_height, 'gap' => (int) $justified_gap],
+                    ];
+                    $iniJS = 'window.joomGrid[' . json_encode($gridId) . '] = '
+                        . json_encode($grid, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';';
 
                     $this->wa->useScript('com_joomgallery.joomgrid');
                     $this->wa->addInlineScript($iniJS, ['position' => 'after'], [], ['com_joomgallery.joomgrid']);
@@ -497,22 +842,26 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                       'image_author' => (bool) $show_imgauthor, 'image_tags' => (bool) $show_tags,
                     ];
                     $output = LayoutHelper::render('joomgallery.grids.images', $imgsData, null, ['component' => 'com_joomgallery']);
-                    $output .= "<script>\n".
-                        "  // Add event listener to images\n".
-                        "  let loadImg = function() {\n".
-                        "    this.closest('.jg-image').classList.add('loaded');\n".
-                        "  }\n".
-                        "  let images = Array.from(document.getElementsByClassName('jg-image-thumb'));\n".
-                        "  images.forEach(image => {\n".
-                        "    image.addEventListener('load', loadImg);\n".
-                        "  });\n".
-                        "</script>\n";
+                    // Loaded-class script: once per page, in its own scope
+                    if (!$this->loadScriptAdded) {
+                        $this->loadScriptAdded = true;
+                        $this->wa->addInlineScript(
+                            "document.addEventListener('DOMContentLoaded', function () {\n" .
+                            "  document.querySelectorAll('.jg-image-thumb').forEach(function (image) {\n" .
+                            "    var mark = function () { var box = image.closest('.jg-image'); if (box) { box.classList.add('loaded'); } };\n" .
+                            "    if (image.complete) { mark(); } else { image.addEventListener('load', mark); }\n" .
+                            "  });\n" .
+                            "});"
+                        );
+                    }
                 }
                 else
                 {
-                    $output = Text::_('PLG_JGAL_CAT_NOT_FOUND');
+                    $this->problem = self::visitorProblem($catitem);
+                    $output = $this->problemMessage('category');
                 }
-                $text = str_replace($match[0], $output, $text);
+
+                return $output;
             }
         }
     }
@@ -524,7 +873,10 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         }
 
         [$context, $article, $params, $page] = array_values($event->getArguments());
-        //if ($context !== "com_content.article" && $context !== "com_content.featured") return;
+
+        if (!self::contextAllowed((string) $context, (string) $this->params->get('contexts', ''), $this->enabledPlaces())) {
+            return;
+        }
 
         $text = $article->text; // text of the article
 

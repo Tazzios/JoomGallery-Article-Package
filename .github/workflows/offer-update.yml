@@ -50,8 +50,8 @@ jobs:
             echo "::error::Release $tag is still a draft. Publish it first, otherwise sites cannot download it."; exit 1
           fi
           mkdir -p dist
-          gh release download "$tag" --pattern "pkg_joomgalleryarticle-$version.zip" --dir dist
-          sha=$(sha256sum "dist/pkg_joomgalleryarticle-$version.zip" | cut -c1-64)
+          gh release download "$tag" --pattern "pkg_joomgarticle-$version.zip" --dir dist
+          sha=$(sha256sum "dist/pkg_joomgarticle-$version.zip" | cut -c1-64)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "sha256=$sha" >> "$GITHUB_OUTPUT"
 
@@ -76,7 +76,7 @@ jobs:
 
             **Merging this pull request publishes the update:** every Joomla site with the package then sees version ${{ steps.release.outputs.version }} under System, Update, Extensions.
 
-            - Download: https://github.com/${{ github.repository }}/releases/download/v${{ steps.release.outputs.version }}/pkg_joomgalleryarticle-${{ steps.release.outputs.version }}.zip
+            - Download: https://github.com/${{ github.repository }}/releases/download/v${{ steps.release.outputs.version }}/pkg_joomgarticle-${{ steps.release.outputs.version }}.zip
             - sha256: `${{ steps.release.outputs.sha256 }}`
 
           delete-branch: true

@@ -12,9 +12,16 @@ import JoomlaDialog from 'joomla.dialog';
 
 const options = Joomla.getOptions('plg_system_joommediaformfield') || {};
 
+// renderMessages shows its text as HTML: escape what comes from the server
+const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+
 const fetchValue = async (id) => {
-  const response = await fetch(`${options.ajaxUrl}&id=${encodeURIComponent(id)}`, {
-    headers: { Accept: 'application/json' },
+  // POST: the token stays out of the URL (server logs, Referer)
+  const body = new URLSearchParams({ id: String(id), [options.token]: '1' });
+  const response = await fetch(options.ajaxUrl, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'X-CSRF-Token': options.token },
+    body,
     credentials: 'same-origin',
   });
   const json = await response.json();
@@ -59,7 +66,7 @@ const openPicker = (field) => {
       field.setValue(result.value);
       dialog.close();
     } catch (error) {
-      Joomla.renderMessages({ error: [error.message] });
+      Joomla.renderMessages({ error: [escapeHtml(error.message)] });
       dialog.close();
     }
   };

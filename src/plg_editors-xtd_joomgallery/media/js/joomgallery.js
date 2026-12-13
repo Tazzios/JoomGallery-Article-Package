@@ -11,7 +11,7 @@ const text = options.text || {};
 const types = options.types && options.types.length ? options.types : ['thumbnail', 'detail', 'original'];
 const typeLabel = (t) => text[t] || t;
 
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#039;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // Classes for the 'article image' output, per alignment.
 const IMG_CLASS = { left: 'float-start me-3 mb-2', right: 'float-end ms-3 mb-2', center: 'mx-auto d-block' };
@@ -44,7 +44,9 @@ const build = (id, title, type, align, width, height, linked, caption) => {
   }
 
   // The content plugin calls the detail size "image".
-  let tag = `{joomgallery:${parseInt(id, 10)} type=${type === 'detail' ? 'image' : type}`;
+  // Only characters that are safe in a tag: a type name with a space or } would break the tag
+  const tagType = (type === 'detail' ? 'image' : String(type)).replace(/[^A-Za-z0-9_-]/g, '');
+  let tag = `{joomgallery:${parseInt(id, 10)} type=${tagType || 'image'}`;
 
   if (IMG_CLASS[align]) {
     tag += ` align=${align}${align === 'center' ? '' : ' float=1'}`;
