@@ -333,6 +333,12 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         return Text::_('PLG_JGAL_' . strtoupper($kind) . '_' . strtoupper($this->problem));
     }
 
+    /** Same message as one inline, escaped span, so it does not break the paragraph around the tag. */
+    protected function problemNotice(string $kind): string
+    {
+        return '<span class="jg-notice" style="display:inline-block;padding:.25em .6em;border:1px solid #d9a3a3;border-radius:.25rem;background:#fdf0f0;color:#8a1f1f;font-size:.9em">' . htmlspecialchars($this->problemMessage($kind), ENT_QUOTES, 'UTF-8') . '</span>';
+    }
+
     /**
      * Makes text from the database safe to place in a tag-processed page: no { or } so a title
      * can not become a tag itself (the tags are replaced one kind after the other).
@@ -467,6 +473,25 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         }
     }
 
+    /**
+     * Editor-made image (a link around an img, or an img) of an image the visitor may not see:
+     * replaced as a whole by the notice, so no link or broken image is left.
+     */
+    function renderBlocked(&$text, $accept_legacy_tags)
+    {
+        $scheme = $accept_legacy_tags ? '(?:joomgallery|joomplulink)' : 'joomgallery';
+        $replace = function (array $match): string {
+            $image = $this->tagAllowed() ? $this->loadImage((int) $match[1]) : null;
+
+            return $this->canViewImage($image, (int) $match[1]) ? $match[0] : $this->problemNotice('image');
+        };
+
+        $text = preg_replace_callback('/<a\b[^>]*\bhref="' . $scheme . ':([0-9]+)(?![0-9])[^"]*"[^>]*>(?:(?!<\/a>).)*?<img\b(?:(?!<\/a>).)*<\/a>/is', $replace, $text) ?? $text;
+        // The editor writes a normal route as href and joomgallery:ID only in the alt of the img
+        $text = preg_replace_callback('/<a\b[^>]*>(?:(?!<\/a>).)*?<img\b[^>]*\balt="joomgallery:([0-9]+)"(?:(?!<\/a>).)*<\/a>/is', $replace, $text) ?? $text;
+        $text = preg_replace_callback('/<img\b[^>]*\balt="joomgallery:([0-9]+)"[^>]*>/i', $replace, $text) ?? $text;
+    }
+
     function renderTitles(&$text, $accept_legacy_tags)
     {
         $regex_alt  = '/alt="joomgallery:([0-9]+)"/';
@@ -550,7 +575,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                 }
                 else
                 {
-                    $output = '<p><b>'.htmlspecialchars($this->problemMessage('image'), ENT_QUOTES, 'UTF-8').'</b></p>';
+                    $output = $this->problemNotice('image');
                 }
 
                 $text = str_replace($match[0], $output, $text);
@@ -709,7 +734,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                     // No exception text for visitors
                     $this->report('Category tag {joomgallerycat:' . $match[1] . '} failed: ' . $e->getMessage(), 'error', 'category', (int) $match[1]);
                     $this->problem = 'load_error';
-                    $output = $this->problemMessage('category');
+                    $output = $this->problemNotice('category');
                 }
 
                 $text = str_replace($match[0], $output, $text);
@@ -860,7 +885,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                 else
                 {
                     $this->problem = self::visitorProblem($catitem);
-                    $output = $this->problemMessage('category');
+                    $output = $this->problemNotice('category');
                 }
 
                 return $output;
@@ -917,6 +942,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         try {
             $this->renderImages($article->text, $legacy_tags);
             $this->renderCat($article->text, $legacy_tags);
+            $this->renderBlocked($article->text, $legacy_tags);
             $this->renderTitles($article->text, $legacy_tags);
             $this->renderLinks($article->text, $legacy_tags);
         }
