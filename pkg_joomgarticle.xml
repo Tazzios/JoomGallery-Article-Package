@@ -18,6 +18,7 @@
 		<file type="plugin" id="joommediaformfield" group="system">plg_system_joommediaformfield.zip</file>
 		<file type="plugin" id="joomgallery" group="content">plg_content_joomgallery.zip</file>
 		<file type="plugin" id="joomgallery" group="editors-xtd">plg_editors-xtd_joomgallery.zip</file>
+		<file type="plugin" id="joomgallerytasks" group="task">plg_task_joomgallerytasks.zip</file>
 	</files>
 	<languages folder="language">
 		<language tag="en-GB">en-GB/pkg_joomgarticle.sys.ini</language>

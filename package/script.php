@@ -30,6 +30,7 @@ return new class () implements InstallerScriptInterface {
         ['system', 'joommediaformfield'],
         ['content', 'joomgallery'],
         ['editors-xtd', 'joomgallery'],
+        ['task', 'joomgallerytasks'],
     ];
 
     public function install(InstallerAdapter $adapter): bool
@@ -79,7 +80,7 @@ return new class () implements InstallerScriptInterface {
     }
 
     /**
-     * Enables the three plugins after a new install. An update leaves them as they
+     * Enables the plugins after a new install. An update leaves them as they
      * are, so a plugin the administrator switched off stays off.
      */
     public function postflight(string $type, InstallerAdapter $adapter): bool

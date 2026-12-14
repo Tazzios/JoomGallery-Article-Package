@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="task" method="upgrade">
+	<name>plg_task_joomgallerytasks</name>
+	<author>Tazzios</author>
+	<creationDate>December 2026</creationDate>
+	<copyright></copyright>
+	<license>GNU/GPLv3 www.gnu.org/licenses/gpl-3.0.html</license>
+	<authorEmail></authorEmail>
+	<authorUrl>https://github.com/Tazzios</authorUrl>
+	<version>1.1.0</version>
+	<description>PLG_TASK_JOOMGALLERYTASKS_XML_DESCRIPTION</description>
+	<namespace path="src">Tazzios\Plugin\Task\JoomGalleryTasks</namespace>
+	<files>
+		<folder plugin="joomgallerytasks">services</folder>
+		<folder>forms</folder>
+		<folder>src</folder>
+		<folder>language</folder>
+	</files>
+	<!-- Also installed in administrator/language, so an update replaces older copies there -->
+	<languages folder="language">
+		<language tag="en-GB">en-GB/plg_task_joomgallerytasks.ini</language>
+		<language tag="en-GB">en-GB/plg_task_joomgallerytasks.sys.ini</language>
+		<language tag="nl-NL">nl-NL/plg_task_joomgallerytasks.ini</language>
+		<language tag="nl-NL">nl-NL/plg_task_joomgallerytasks.sys.ini</language>
+		<language tag="de-DE">de-DE/plg_task_joomgallerytasks.ini</language>
+		<language tag="de-DE">de-DE/plg_task_joomgallerytasks.sys.ini</language>
+	</languages>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field name="report_path" type="text" label="PLG_TASK_JOOMGALLERYTASKS_REPORT_PATH" description="PLG_TASK_JOOMGALLERYTASKS_REPORT_PATH_DESC" hint="/home/account/joomgallerytasks-reports" filter="string" />
+			</fieldset>
+		</fields>
+	</config>
+</extension>

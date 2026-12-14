@@ -2,6 +2,7 @@
   "components": [
     { "name": "JoomGallery Media Form Field", "type": "plugin", "group": "system", "element": "joommediaformfield", "dir": "plg_system_joommediaformfield" },
     { "name": "JoomGallery content plugin", "type": "plugin", "group": "content", "element": "joomgallery", "dir": "plg_content_joomgallery" },
-    { "name": "JoomGallery editor button", "type": "plugin", "group": "editors-xtd", "element": "joomgallery", "dir": "plg_editors-xtd_joomgallery" }
+    { "name": "JoomGallery editor button", "type": "plugin", "group": "editors-xtd", "element": "joomgallery", "dir": "plg_editors-xtd_joomgallery" },
+    { "name": "JoomGallery tasks", "type": "plugin", "group": "task", "element": "joomgallerytasks", "dir": "plg_task_joomgallerytasks" }
   ]
 }
