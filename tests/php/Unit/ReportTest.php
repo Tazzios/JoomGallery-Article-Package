@@ -77,6 +77,19 @@ final class ReportTest extends TestCase
         $this->assertStringContainsString('href="' . ReportRenderer::CSV_PLACEHOLDER . '">Download</a>', $html);
     }
 
+    public function testACellCanBeALinkThatOpensInANewTabAndIsEscaped(): void
+    {
+        $html = ReportRenderer::summary('T', [], [], [[
+            'title'    => 'Unused',
+            'headings' => ['Image', 'Title'],
+            'rows'     => [[['text' => '7', 'href' => 'https://example.com/administrator/index.php?option=com_joomgallery&task=image.edit&id=7"><script>'], 'a <b>']],
+        ]], [], 'CSV');
+
+        $this->assertStringContainsString('<td><a href="https://example.com/administrator/index.php?option=com_joomgallery&amp;task=image.edit&amp;id=7&quot;&gt;&lt;script&gt;" target="_blank" rel="noopener">7</a></td>', $html);
+        $this->assertStringContainsString('<td>a &lt;b&gt;</td>', $html);
+        $this->assertStringNotContainsString('<script>', $html);
+    }
+
     public function testVerifyAcceptsAGoodReportAndRejectsABadOne(): void
     {
         $store = new ReportStore($this->dir);

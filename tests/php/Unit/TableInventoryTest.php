@@ -118,7 +118,7 @@ final class TableInventoryTest extends TestCase
     public function testArticlesAreTheDefault(): void
     {
         $this->assertSame(
-            ['#__content.introtext', '#__content.fulltext', '#__content.images', '#__categories.description', '#__categories.params'],
+            ['#__content.introtext', '#__content.fulltext', '#__content.images', '#__categories.description', '#__categories.params', '#__modules.content'],
             TableInventory::DEFAULT_COLUMNS
         );
     }

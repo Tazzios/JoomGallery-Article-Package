@@ -9,6 +9,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Session\Session;
+use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Scheduler\Administrator\Event\ExecuteTaskEvent;
 use Joomla\Component\Scheduler\Administrator\Task\Status as TaskStatus;
 use Joomla\Component\Scheduler\Administrator\Traits\TaskPluginTrait;
@@ -347,7 +348,12 @@ final class JoomGalleryTasks extends CMSPlugin implements SubscriberInterface
 
             foreach ($result['report']['rows'] as $row) {
                 if (($row['status'] ?? '') === 'unused' && \count($unused) < UnpublishUnusedTask::MAX_LIST) {
-                    $unused[] = [$row['image_id'], $row['title'], $row['category']];
+                    // The ID links to the edit page of the image in the backend
+                    $unused[] = [
+                        ['text' => (string) $row['image_id'], 'href' => Uri::root() . 'administrator/index.php?option=com_joomgallery&task=image.edit&id=' . (int) $row['image_id']],
+                        $row['title'],
+                        $row['category'],
+                    ];
                 }
             }
 

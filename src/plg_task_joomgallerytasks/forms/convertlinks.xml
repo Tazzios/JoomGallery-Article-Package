@@ -2,22 +2,18 @@
 <form>
 	<fields name="params">
 		<fieldset name="task_params" addfieldprefix="Tazzios\Plugin\Task\JoomGalleryTasks\Field">
+
+			<field name="section_what" type="note" label="PLG_TASK_JOOMGALLERYTASKS_SECTION_WHAT" class="fs-5 fw-bold mt-4" />
 			<field name="transformation" type="list" label="PLG_TASK_JOOMGALLERYTASKS_TRANSFORMATION" description="PLG_TASK_JOOMGALLERYTASKS_TRANSFORMATION_DESC" default="path2id" validate="options">
 				<option value="path2id">PLG_TASK_JOOMGALLERYTASKS_TRANSFORMATION_PATH2ID</option>
 				<option value="id2path">PLG_TASK_JOOMGALLERYTASKS_TRANSFORMATION_ID2PATH</option>
 				<option value="jg3tojg4">PLG_TASK_JOOMGALLERYTASKS_TRANSFORMATION_JG3TOJG4</option>
 			</field>
-
 			<field name="info_path2id" type="note" label="PLG_TASK_JOOMGALLERYTASKS_INFO_TITLE" description="PLG_TASK_JOOMGALLERYTASKS_INFO_PATH2ID" class="alert alert-info" showon="transformation:path2id" />
 			<field name="info_id2path" type="note" label="PLG_TASK_JOOMGALLERYTASKS_INFO_TITLE" description="PLG_TASK_JOOMGALLERYTASKS_INFO_ID2PATH" class="alert alert-info" showon="transformation:id2path" />
 			<field name="info_jg3tojg4" type="note" label="PLG_TASK_JOOMGALLERYTASKS_INFO_TITLE" description="PLG_TASK_JOOMGALLERYTASKS_INFO_JG3TOJG4" class="alert alert-info" showon="transformation:jg3tojg4" />
 
-			<field name="links" type="list" label="PLG_TASK_JOOMGALLERYTASKS_LINKS" description="PLG_TASK_JOOMGALLERYTASKS_LINKS_DESC" default="keep" validate="options" showon="transformation:id2path">
-				<option value="keep">PLG_TASK_JOOMGALLERYTASKS_LINKS_KEEP</option>
-				<option value="remove">PLG_TASK_JOOMGALLERYTASKS_LINKS_REMOVE</option>
-				<option value="direct">PLG_TASK_JOOMGALLERYTASKS_LINKS_DIRECT</option>
-			</field>
-
+			<field name="section_how" type="note" label="PLG_TASK_JOOMGALLERYTASKS_SECTION_HOW" class="fs-5 fw-bold mt-4" showon="transformation:path2id,id2path" />
 			<field name="target" type="list" label="PLG_TASK_JOOMGALLERYTASKS_TARGET" description="PLG_TASK_JOOMGALLERYTASKS_TARGET_DESC" default="tag" validate="options" showon="transformation:path2id">
 				<option value="tag">PLG_TASK_JOOMGALLERYTASKS_TARGET_TAG</option>
 				<option value="url">PLG_TASK_JOOMGALLERYTASKS_TARGET_URL</option>
@@ -27,8 +23,17 @@
 				<option value="file">PLG_TASK_JOOMGALLERYTASKS_IMAGE_LINKS_FILE</option>
 				<option value="keep">PLG_TASK_JOOMGALLERYTASKS_IMAGE_LINKS_KEEP</option>
 			</field>
+			<field name="links" type="list" label="PLG_TASK_JOOMGALLERYTASKS_LINKS" description="PLG_TASK_JOOMGALLERYTASKS_LINKS_DESC" default="keep" validate="options" showon="transformation:id2path">
+				<option value="keep">PLG_TASK_JOOMGALLERYTASKS_LINKS_KEEP</option>
+				<option value="remove">PLG_TASK_JOOMGALLERYTASKS_LINKS_REMOVE</option>
+				<option value="direct">PLG_TASK_JOOMGALLERYTASKS_LINKS_DIRECT</option>
+			</field>
+
+			<field name="section_where" type="note" label="PLG_TASK_JOOMGALLERYTASKS_SECTION_WHERE" class="fs-5 fw-bold mt-4" />
 			<field name="columns" type="Textcolumns" label="PLG_TASK_JOOMGALLERYTASKS_COLUMNS" description="PLG_TASK_JOOMGALLERYTASKS_COLUMNS_DESC" />
 			<field name="extra_columns" type="textarea" label="PLG_TASK_JOOMGALLERYTASKS_EXTRA_COLUMNS" description="PLG_TASK_JOOMGALLERYTASKS_EXTRA_COLUMNS_DESC" rows="4" filter="string" hint="#__modules.content" />
+
+			<field name="section_report" type="note" label="PLG_TASK_JOOMGALLERYTASKS_SECTION_REPORT" class="fs-5 fw-bold mt-4" />
 			<field name="report" type="radio" label="PLG_TASK_JOOMGALLERYTASKS_REPORT" description="PLG_TASK_JOOMGALLERYTASKS_REPORT_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
 				<option value="0">JNO</option>
 				<option value="1">JYES</option>

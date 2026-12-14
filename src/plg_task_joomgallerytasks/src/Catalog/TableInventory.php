@@ -35,7 +35,7 @@ final class TableInventory
     /** Columns that are checked in a new task. */
     public const DEFAULT_COLUMNS = [
         '#__content.introtext', '#__content.fulltext', '#__content.images',
-        '#__categories.description', '#__categories.params',
+        '#__categories.description', '#__categories.params', '#__modules.content',
     ];
 
     /**

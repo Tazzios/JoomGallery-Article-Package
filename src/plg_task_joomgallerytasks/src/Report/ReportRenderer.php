@@ -60,7 +60,7 @@ final class ReportRenderer
      * @param   string                                                                  $title    Title.
      * @param   array<int|string, string>                                               $lines    Under the title: label => value is one setting per line, a plain entry is a sentence.
      * @param   array<string, scalar>                                                   $totals   Label => number or text.
-     * @param   array<int, array{title: string, headings: string[], rows: array<int, array<int, scalar>>}>  $tables  Small tables.
+     * @param   array<int, array{title: string, headings: string[], rows: array<int, array<int, scalar|array{text: string, href: string}>>}>  $tables  Small tables; a cell can be a link.
      * @param   array<string, array<int, array{key: string, before: string, after: string}>>  $samples  Examples per column (label => examples), shown with the changes marked.
      * @param   string                                                                  $csvLabel Text of the link to the CSV.
      */
@@ -124,7 +124,13 @@ final class ReportRenderer
                 $html .= '<tr>';
 
                 foreach ($row as $cell) {
-                    $html .= '<td>' . $e((string) $cell) . '</td>';
+                    // A cell can be a link: ['text' => ..., 'href' => ...]
+                    if (\is_array($cell)) {
+                        $html .= '<td><a href="' . $e((string) $cell['href']) . '" target="_blank" rel="noopener">' . $e((string) $cell['text']) . '</a></td>';
+                    }
+                    else {
+                        $html .= '<td>' . $e((string) $cell) . '</td>';
+                    }
                 }
 
                 $html .= '</tr>';
