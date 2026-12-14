@@ -566,7 +566,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                     $output = "<figure class=\"figure $figclass\">\n";
 
                     if ($linked) $output .= '<a href="'.htmlspecialchars((string) JoomHelper::getViewRoute('image', $match[1]), ENT_QUOTES, 'UTF-8').'">';
-                    $output .= '<img src="'.htmlspecialchars((string) $imageurl, ENT_QUOTES, 'UTF-8').'" class="figure-img img-fluid rounded"'.self::sizeStyle($opts).' alt="'.self::safeText((string) $image->title).'">'."\n";
+                    $output .= '<img src="'.htmlspecialchars((string) $imageurl, ENT_QUOTES, 'UTF-8').'" class="figure-img img-fluid rounded'.self::extraClasses($opts).'"'.self::sizeStyle($opts).' alt="'.self::safeText((string) $image->title).'">'."\n";
 
                     if ($linked) $output .= '</a>';
 
@@ -630,6 +630,25 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         }
 
         return $types;
+    }
+
+    /**
+     * CSS classes from the class option, for example class=border,shadow.
+     * Only letters, digits, hyphens and underscores are kept.
+     */
+    public static function extraClasses(array $opts): string
+    {
+        if (empty($opts['class'])) {
+            return '';
+        }
+        $classes = [];
+        foreach (preg_split('/[,;]+/', (string) $opts['class'], -1, PREG_SPLIT_NO_EMPTY) as $c) {
+            $c = preg_replace('/[^A-Za-z0-9_-]/', '', $c);
+            if ($c !== '' && $c !== null) {
+                $classes[] = $c;
+            }
+        }
+        return $classes ? ' ' . implode(' ', array_unique($classes)) : '';
     }
 
     /**
