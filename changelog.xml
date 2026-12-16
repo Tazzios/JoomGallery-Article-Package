@@ -1,6 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelogs>
 	<changelog>
+		<element>pkg_joomgarticle</element>
+		<type>package</type>
+		<version>1.1.0</version>
+		<security>
+			<item>Content plugin: image titles are escaped in the alt attribute and in the figcaption (stored XSS); editor button escapes more characters and limits the type name</item>
+			<item>Content plugin: visitors only see images and categories they may view (published and access level checked)</item>
+			<item>Media form field: the AJAX endpoint checks user rights and image visibility, the token is sent via POST, and error messages are escaped</item>
+			<item>Content plugin: type whitelist, JSON escaping, and the inline script is added only once</item>
+		</security>
+		<addition>
+			<item>Content plugin: problems with a tag are reported to administrators as private messages, with settings.</item>
+		</addition>
+		<change>
+			<item>Technical package identifier pkg_joomgalleryarticle is now pkg_joomgarticle (display name stays JoomGallery Article Package)</item>
+			<item>Content plugin: tags are only replaced in allowed places, set by checkboxes, Other places (advanced) and a maximum number of tags per page</item>
+			<item>Content plugin: separate messages for missing, no access and failed images and categories</item>
+			<item>Content plugin: category images are limited for performance</item>
+			<item>Content plugin settings: explanations use the Toggle Inline Help</item>
+		</change>
+	</changelog>
+	<changelog>
 		<element>pkg_joomgalleryarticle</element>
 		<type>package</type>
 		<version>1.0.1</version>
