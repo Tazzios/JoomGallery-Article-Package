@@ -66,11 +66,26 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         return \in_array($context, $allowed, true) || \in_array('*', $allowed, true);
     }
 
+    /** A list setting as array: a saved array is kept, the comma separated default from the XML is split. */
+    protected function listParam(string $name, array $default): array
+    {
+        $value = $this->params->get($name, null);
+
+        if ($value === null) {
+            return $default;
+        }
+
+        if (\is_string($value)) {
+            $value = explode(',', $value);
+        }
+
+        return array_values(array_filter(array_map('trim', (array) $value), static fn ($v) => $v !== ''));
+    }
+
     /** Contexts of the places that are ticked in the settings (setting never saved = the default places). */
     protected function enabledPlaces(): array
     {
-        $chosen = $this->params->get('places', null);
-        $chosen = $chosen === null ? self::DEFAULT_PLACES : (array) $chosen;
+        $chosen = $this->listParam('places', self::DEFAULT_PLACES);
 
         return array_values(array_filter(array_map(static fn ($p) => self::PLACES[$p] ?? null, $chosen)));
     }
@@ -123,7 +138,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     protected function notifyAdmins(string $event, string $kind, int $id, string $detail): void
     {
         try {
-            if (!$this->params->get('notify', 1) || !\in_array($event, (array) $this->params->get('notify_events', ['missing', 'norights', 'error']), true)) {
+            if (!$this->params->get('notify', 1) || !\in_array($event, $this->listParam('notify_events', ['missing', 'norights', 'error']), true)) {
                 return;
             }
 

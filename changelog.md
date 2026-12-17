@@ -1,4 +1,6 @@
 Unreleased  
+
+Fixed: Content plugin: the default Places and Notify events settings (comma separated in the XML) are now read as lists, so tags are replaced and notifications are sent after a fresh install  
 New: Content plugin: image tag option class, for example {joomgallery:12 class=border,shadow}  
 
 v1.1.0 December 2026  
