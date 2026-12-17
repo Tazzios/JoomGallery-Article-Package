@@ -642,12 +642,15 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
             return '';
         }
         $classes = [];
+
         foreach (preg_split('/[,;]+/', (string) $opts['class'], -1, PREG_SPLIT_NO_EMPTY) as $c) {
             $c = preg_replace('/[^A-Za-z0-9_-]/', '', $c);
+
             if ($c !== '' && $c !== null) {
                 $classes[] = $c;
             }
         }
+
         return $classes ? ' ' . implode(' ', array_unique($classes)) : '';
     }
 
