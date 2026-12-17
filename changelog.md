@@ -1,3 +1,6 @@
+Unreleased  
+Fixed: Content plugin: the default Places and Notify events settings (comma separated in the XML) are now read as lists, so tags are replaced and notifications are sent after a fresh install  
+
 v1.1.0 December 2026  
 Security: Content plugin: image titles are escaped in the alt attribute and in the figcaption (stored XSS); editor button escapes more characters and limits the type name  
 Security: Content plugin: visitors only see images and categories they may view (published and access level checked)  
