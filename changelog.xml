@@ -3,6 +3,17 @@
 	<changelog>
 		<element>pkg_joomgarticle</element>
 		<type>package</type>
+		<version>1.1.1</version>
+		<fix>
+			<item>Content plugin: the default Places and Notify events settings (comma separated in the XML) are now read as lists, so tags are replaced and notifications are sent after a fresh install</item>
+		</fix>
+		<addition>
+			<item>Content plugin: image tag option class, for example {joomgallery:12 class=border,shadow}</item>
+		</addition>
+	</changelog>
+	<changelog>
+		<element>pkg_joomgarticle</element>
+		<type>package</type>
 		<version>1.1.0</version>
 		<security>
 			<item>Content plugin: image titles are escaped in the alt attribute and in the figcaption (stored XSS); editor button escapes more characters and limits the type name</item>
