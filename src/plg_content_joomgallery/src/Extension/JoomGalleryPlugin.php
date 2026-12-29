@@ -66,11 +66,26 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         return \in_array($context, $allowed, true) || \in_array('*', $allowed, true);
     }
 
+    /** A list setting as array: a saved array is kept, the comma separated default from the XML is split. */
+    protected function listParam(string $name, array $default): array
+    {
+        $value = $this->params->get($name, null);
+
+        if ($value === null) {
+            return $default;
+        }
+
+        if (\is_string($value)) {
+            $value = explode(',', $value);
+        }
+
+        return array_values(array_filter(array_map('trim', (array) $value), static fn ($v) => $v !== ''));
+    }
+
     /** Contexts of the places that are ticked in the settings (setting never saved = the default places). */
     protected function enabledPlaces(): array
     {
-        $chosen = $this->params->get('places', null);
-        $chosen = $chosen === null ? self::DEFAULT_PLACES : (array) $chosen;
+        $chosen = $this->listParam('places', self::DEFAULT_PLACES);
 
         return array_values(array_filter(array_map(static fn ($p) => self::PLACES[$p] ?? null, $chosen)));
     }
@@ -123,7 +138,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     protected function notifyAdmins(string $event, string $kind, int $id, string $detail): void
     {
         try {
-            if (!$this->params->get('notify', 1) || !\in_array($event, (array) $this->params->get('notify_events', ['missing', 'norights', 'error']), true)) {
+            if (!$this->params->get('notify', 1) || !\in_array($event, $this->listParam('notify_events', ['missing', 'norights', 'error']), true)) {
                 return;
             }
 
@@ -440,7 +455,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         $regex_link = '/href="joomgallery:([0-9]+)([^}"]*)"/';
 
         if ($accept_legacy_tags) {
-            $regex_link = '/href="(?:joomgallery|joomplulink):([0-9]+)([^}"]*)"/';
+            $regex_link = '/href="(?:joomgallery|joomplulink|joomplu):([0-9]+)([^}"]*)"/';
         }
 
         if(preg_match_all($regex_link, $text, $matches, PREG_SET_ORDER))
@@ -479,7 +494,8 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
      */
     function renderBlocked(&$text, $accept_legacy_tags)
     {
-        $scheme = $accept_legacy_tags ? '(?:joomgallery|joomplulink)' : 'joomgallery';
+        $scheme = $accept_legacy_tags ? '(?:joomgallery|joomplulink|joomplu)' : 'joomgallery';
+        $altScheme = $accept_legacy_tags ? '(?:joomgallery|joomplu)' : 'joomgallery';
         $replace = function (array $match): string {
             $image = $this->tagAllowed() ? $this->loadImage((int) $match[1]) : null;
 
@@ -488,13 +504,25 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
 
         $text = preg_replace_callback('/<a\b[^>]*\bhref="' . $scheme . ':([0-9]+)(?![0-9])[^"]*"[^>]*>(?:(?!<\/a>).)*?<img\b(?:(?!<\/a>).)*<\/a>/is', $replace, $text) ?? $text;
         // The editor writes a normal route as href and joomgallery:ID only in the alt of the img
-        $text = preg_replace_callback('/<a\b[^>]*>(?:(?!<\/a>).)*?<img\b[^>]*\balt="joomgallery:([0-9]+)"(?:(?!<\/a>).)*<\/a>/is', $replace, $text) ?? $text;
-        $text = preg_replace_callback('/<img\b[^>]*\balt="joomgallery:([0-9]+)"[^>]*>/i', $replace, $text) ?? $text;
+        $text = preg_replace_callback('/<a\b[^>]*>(?:(?!<\/a>).)*?<img\b[^>]*\balt="' . $altScheme . ':([0-9]+)"(?:(?!<\/a>).)*<\/a>/is', $replace, $text) ?? $text;
+        $text = preg_replace_callback('/<img\b[^>]*\balt="' . $altScheme . ':([0-9]+)"[^>]*>/i', $replace, $text) ?? $text;
+    }
+
+    /**
+     * Legacy tags only: JoomGallery image URLs in img src: short type names (thumb, orig, img, image) become the real type
+     */
+    function renderImageUrls(&$text)
+    {
+        $text = preg_replace_callback('/<img\b[^>]*\bsrc="[^"]*option=com_joomgallery[^"]*"/i', function (array $match): string {
+            return preg_replace_callback('/([?&;])type=([a-z]+)/i', function (array $m): string {
+                return $m[1] . 'type=' . self::normalizeType($m[2], $m[2]);
+            }, $match[0]) ?? $match[0];
+        }, $text) ?? $text;
     }
 
     function renderTitles(&$text, $accept_legacy_tags)
     {
-        $regex_alt  = '/alt="joomgallery:([0-9]+)"/';
+        $regex_alt  = $accept_legacy_tags ? '/alt="(?:joomgallery|joomplu):([0-9]+)"/' : '/alt="joomgallery:([0-9]+)"/';
 
         if (preg_match_all($regex_alt, $text, $matches, PREG_SET_ORDER))
         {
@@ -566,7 +594,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                     $output = "<figure class=\"figure $figclass\">\n";
 
                     if ($linked) $output .= '<a href="'.htmlspecialchars((string) JoomHelper::getViewRoute('image', $match[1]), ENT_QUOTES, 'UTF-8').'">';
-                    $output .= '<img src="'.htmlspecialchars((string) $imageurl, ENT_QUOTES, 'UTF-8').'" class="figure-img img-fluid rounded"'.self::sizeStyle($opts).' alt="'.self::safeText((string) $image->title).'">'."\n";
+                    $output .= '<img src="'.htmlspecialchars((string) $imageurl, ENT_QUOTES, 'UTF-8').'" class="figure-img img-fluid rounded'.self::extraClasses($opts).'"'.self::sizeStyle($opts).' alt="'.self::safeText((string) $image->title).'">'."\n";
 
                     if ($linked) $output .= '</a>';
 
@@ -630,6 +658,28 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         }
 
         return $types;
+    }
+
+    /**
+     * CSS classes from the class option, for example class=border,shadow.
+     * Only letters, digits, hyphens and underscores are kept.
+     */
+    public static function extraClasses(array $opts): string
+    {
+        if (empty($opts['class'])) {
+            return '';
+        }
+        $classes = [];
+
+        foreach (preg_split('/[,;]+/', (string) $opts['class'], -1, PREG_SPLIT_NO_EMPTY) as $c) {
+            $c = preg_replace('/[^A-Za-z0-9_-]/', '', $c);
+
+            if ($c !== '' && $c !== null) {
+                $classes[] = $c;
+            }
+        }
+
+        return $classes ? ' ' . implode(' ', array_unique($classes)) : '';
     }
 
     /**
@@ -944,6 +994,10 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
             $this->renderCat($article->text, $legacy_tags);
             $this->renderBlocked($article->text, $legacy_tags);
             $this->renderTitles($article->text, $legacy_tags);
+
+            if ($legacy_tags) {
+                $this->renderImageUrls($article->text);
+            }
             $this->renderLinks($article->text, $legacy_tags);
         }
         finally {

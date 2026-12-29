@@ -1,5 +1,13 @@
 Unreleased  
-New: Scheduled tasks plugin: JoomGallery - Link conversion and JoomGallery - Unpublish unused images  
+New: Scheduled tasks plugin: Link conversion and Unpublish unused images  
+New: Media form field: new plugin setting Image Type "Let the user choose" adds an image type list to the picker, like the editor button; types made in JoomGallery are included  
+Fixed: Content plugin: legacy joomplu: tags are accepted in links and alt texts, also for images that are not allowed to be viewed  
+Fixed: Content plugin: with legacy tags accepted, JoomGallery image URLs with type=thumb, orig or img are converted to the real type  
+
+v1.1.1 December 2026  
+
+Fixed: Content plugin: the default Places and Notify events settings (comma separated in the XML) are now read as lists, so tags are replaced and notifications are sent after a fresh install  
+New: Content plugin: image tag option class, for example {joomgallery:12 class=border,shadow}  
 
 v1.1.0 December 2026  
 Security: Content plugin: image titles are escaped in the alt attribute and in the figcaption (stored XSS); editor button escapes more characters and limits the type name  
