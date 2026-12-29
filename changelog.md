@@ -1,4 +1,5 @@
 Unreleased  
+Fixed: Tasks plugin: Link conversion also converts joomplu:12 in links and alt texts  
 New: Scheduled tasks plugin: JoomGallery - Link conversion and JoomGallery - Unpublish unused images  
 
 v1.1.0 December 2026  

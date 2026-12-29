@@ -189,11 +189,23 @@ final class LinkConverter
             return '{' . $name . ':' . $rest . '}';
         }, $text);
 
-        // <a href="joomplulink:12 ...">
+        // <a href="joomplulink:12 ..."> and <a href="joomplu:12 ...">
         $text = preg_replace_callback('~\bjoomplulink:(\d+)(?:\s+view=\w+)?~i', function (array $m) use (&$count): string {
             $count++;
 
             return 'joomgallery:' . $m[1];
+        }, $text);
+        $text = preg_replace_callback('~(href=["\'])joomplu:(\d+)(?:\s+(?:view|type)=\w+)?~i', function (array $m) use (&$count): string {
+            $count++;
+
+            return $m[1] . 'joomgallery:' . $m[2];
+        }, $text);
+
+        // <img alt="joomplu:12">
+        $text = preg_replace_callback('~(alt=["\'])joomplu:(\d+)~i', function (array $m) use (&$count): string {
+            $count++;
+
+            return $m[1] . 'joomgallery:' . $m[2];
         }, $text);
 
         // index.php?option=com_joomgallery&... in the form of JoomGallery 3
