@@ -431,7 +431,7 @@ final class LinkConverter
 
                 $count++;
 
-                return '{joomgallery:' . $id . ' type=' . ImageCatalog::TYPES[strtolower($m[2])] . $this->sizeOptions($m[0]) . '}';
+                return '{joomgallery:' . $id . ' type=' . ImageCatalog::TYPES[strtolower($m[2])] . $this->sizeOptions($m[0]) . $this->classOption($m[0]) . '}';
             },
             $text
         );
@@ -463,6 +463,29 @@ final class LinkConverter
         }
 
         return $out;
+    }
+
+    /**
+     * The class of an <img> as the tag option class=a,b. The tag only keeps letters, digits, hyphens and underscores,
+     * and separates the classes with a comma because a space separates the options.
+     */
+    private function classOption(string $img): string
+    {
+        if (!preg_match('~\sclass\s*=\s*(["\'])(.*?)\1~is', $img, $a)) {
+            return '';
+        }
+
+        $classes = [];
+
+        foreach (preg_split('~\s+~', trim($a[2]), -1, PREG_SPLIT_NO_EMPTY) as $class) {
+            $class = preg_replace('~[^A-Za-z0-9_-]~', '', $class);
+
+            if ($class !== '' && !\in_array($class, $classes, true)) {
+                $classes[] = $class;
+            }
+        }
+
+        return $classes ? ' class=' . implode(',', $classes) : '';
     }
 
     private const TAG_FOLDERS = ['thumb' => 'thumbnails', 'thumbnail' => 'thumbnails', 'img' => 'details', 'image' => 'details', 'detail' => 'details', 'orig' => 'originals', 'original' => 'originals'];
@@ -497,7 +520,7 @@ final class LinkConverter
                 [$key, $value] = array_pad(explode('=', $token, 2), 2, '');
                 $key = strtolower($key);
 
-                if (\in_array($key, ['type', 'width', 'height', 'align', 'float'], true) && $value !== '') {
+                if (\in_array($key, ['type', 'width', 'height', 'align', 'float', 'class'], true) && $value !== '') {
                     $options[$key] = $value;
                 }
                 else {
@@ -521,6 +544,14 @@ final class LinkConverter
             }
 
             $img = '<img src="' . htmlspecialchars($path, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" alt="' . htmlspecialchars($this->catalog->titleOf($id), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"';
+
+            if (isset($options['class'])) {
+                $classes = array_unique(array_filter(array_map(static fn (string $c): string => (string) preg_replace('~[^A-Za-z0-9_-]~', '', $c), preg_split('~[,;]+~', $options['class'], -1, PREG_SPLIT_NO_EMPTY))));
+
+                if ($classes) {
+                    $img .= ' class="' . implode(' ', $classes) . '"';
+                }
+            }
 
             foreach (['width', 'height'] as $size) {
                 if (isset($options[$size]) && preg_match('~^\d+(?:\.\d+)?%?$~', $options[$size])) {

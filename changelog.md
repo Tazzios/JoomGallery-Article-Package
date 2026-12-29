@@ -1,4 +1,5 @@
 Unreleased  
+Changed: Tasks plugin: Link conversion keeps the class of an image in the tag (class=a,b) and puts it back on the img  
 New: Scheduled tasks plugin: Link conversion and Unpublish unused images  
 Fixed: Tasks plugin: Link conversion also converts joomplu:12 in links and alt texts  
 New: Media form field: new plugin setting Image Type "Let the user choose" adds an image type list to the picker, like the editor button; types made in JoomGallery are included  

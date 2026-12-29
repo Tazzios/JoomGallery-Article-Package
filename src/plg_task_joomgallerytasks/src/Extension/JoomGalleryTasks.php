@@ -21,6 +21,7 @@ use Tazzios\Plugin\Task\JoomGalleryTasks\Joomla\JoomlaContentSource;
 use Tazzios\Plugin\Task\JoomGalleryTasks\Joomla\JoomlaImageStore;
 use Tazzios\Plugin\Task\JoomGalleryTasks\Report\ReportRenderer;
 use Tazzios\Plugin\Task\JoomGalleryTasks\Report\ReportStore;
+use Tazzios\Plugin\Task\JoomGalleryTasks\Support\LegacyParams;
 use Tazzios\Plugin\Task\JoomGalleryTasks\Task\ConvertLinksTask;
 use Tazzios\Plugin\Task\JoomGalleryTasks\Task\UnpublishUnusedTask;
 
@@ -105,18 +106,7 @@ final class JoomGalleryTasks extends CMSPlugin implements SubscriberInterface
     private function convertLinks(ExecuteTaskEvent $event): int
     {
         $params  = $event->getArgument('params');
-        $options = $this->options($params);
-
-        // The field was called direction before; tasks saved with that name keep working
-        $transformation = (string) ($params->transformation ?? $params->direction ?? LinkConverter::PATH2ID);
-        $options['transformation'] = \in_array($transformation, [LinkConverter::ID2PATH, LinkConverter::JG3TOJG4], true) ? $transformation : LinkConverter::PATH2ID;
-        $links  = (string) ($params->links ?? LinkConverter::LINKS_KEEP);
-        $options['links'] = \in_array($links, [LinkConverter::LINKS_REMOVE, LinkConverter::LINKS_DIRECT], true) ? $links : LinkConverter::LINKS_KEEP;
-        $imageLinks = (string) ($params->image_links ?? 'page');
-        $options['image_links'] = \in_array($imageLinks, ['file', 'keep'], true) ? $imageLinks : 'page';
-        $target = (string) ($params->target ?? LinkConverter::AUTO);
-        // Free text: tag (default; the old value auto means the same) or image URL
-        $options['target']    = $target === LinkConverter::URL ? LinkConverter::URL : LinkConverter::TAG;
+        $options = $this->options($params) + LegacyParams::convertLinks($params);
 
         return $this->execute($options, function (JoomlaContentSource $source, JoomlaImageStore $images) use ($options): int {
             $written = false;
@@ -417,37 +407,7 @@ final class JoomGalleryTasks extends CMSPlugin implements SubscriberInterface
      */
     private function options(object $params): array
     {
-        // Write to database: off by default. A task that was saved with the old switch (dry run) keeps what it had.
-        $write   = isset($params->write) ? (int) $params->write === 1 : (isset($params->dry_run) && (int) $params->dry_run === 0);
-        $lines   = static fn (string $text): array => array_values(array_filter(array_map('trim', preg_split('~\R~', $text) ?: [])));
-        // Tasks made before the list of columns have a scope; new tasks have none, and then only the chosen columns count
-        $scope   = isset($params->scope) ? (string) $params->scope : 'selected';
-        $columns = array_values(array_filter(array_map('trim', array_map('strval', (array) ($params->columns ?? [])))));
-        $extra   = $lines((string) ($params->extra_columns ?? ''));
-
-        if ($columns) {
-            $scope = 'selected';
-            $extra = array_merge($columns, $extra);
-        }
-        elseif (!\in_array($scope, ['articles', 'content_fields', 'database'], true)) {
-            $scope = 'selected';
-        }
-
-        return [
-            'scope'          => $scope,
-            'extra_columns'  => $extra,
-            'exclude_tables' => $lines((string) ($params->exclude_tables ?? '')),
-            'dry_run'        => !$write,
-            'db_prefix'      => $this->getDatabase()->getPrefix(),
-            // A run that writes always saves its report: it has the SQL to undo the changes
-            'report'         => $write || (int) ($params->report ?? 1) === 1,
-            'report_max'     => max(0, (int) ($params->report_max ?? 5000)),
-            'report_keep'    => max(1, (int) ($params->report_keep ?? 10)),
-            // Unpublish unused images: only these categories (empty: all), with their subcategories, at least this many days old
-            'categories'     => array_values(array_filter(array_map('intval', (array) ($params->categories ?? [])))),
-            'subcats'        => (int) ($params->subcats ?? 0) === 1,
-            'min_age'        => max(0, (int) ($params->min_age ?? 0)),
-        ];
+        return LegacyParams::options($params) + ['db_prefix' => $this->getDatabase()->getPrefix()];
     }
 
     /**

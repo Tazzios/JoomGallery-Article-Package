@@ -121,6 +121,34 @@ final class PluginStructureTest extends TestCase
         }
     }
 
+    public function testShowonPointsToAFieldOfTheSameForm(): void
+    {
+        foreach (self::TASKS as [$form]) {
+            $xml   = simplexml_load_file(self::ROOT . '/forms/' . $form . '.xml');
+            $names = array_map('strval', $xml->xpath('//field/@name'));
+
+            foreach ($xml->xpath('//field[@showon]') as $field) {
+                preg_match_all('/([A-Za-z0-9_]+):/', (string) $field['showon'], $m);
+                $this->assertNotEmpty($m[1], (string) $field['name'] . ' has a readable showon');
+
+                foreach ($m[1] as $target) {
+                    $this->assertContains($target, $names, 'showon of ' . $field['name'] . ' in ' . $form . ' names a field that exists');
+                }
+            }
+        }
+    }
+
+    #[DataProvider('languageProvider')]
+    public function testLanguageStringsHaveNoEscapedQuotes(string $tag): void
+    {
+        foreach (['.ini', '.sys.ini'] as $ext) {
+            $text = file_get_contents(self::ROOT . '/language/' . $tag . '/' . self::ELEMENT . $ext);
+
+            $this->assertStringNotContainsString('_QQ_', $text, $tag . $ext . ' has no _QQ_');
+            $this->assertStringNotContainsString('\"', $text, $tag . $ext . ' has no escaped double quotes: use single quotes');
+        }
+    }
+
     public function testAllLanguagesHaveTheSameKeys(): void
     {
         $keys = [];
@@ -198,7 +226,7 @@ final class PluginStructureTest extends TestCase
 
     public function testTasksMadeBeforeTheColumnListStillWork(): void
     {
-        $code = file_get_contents(self::ROOT . '/src/Extension/JoomGalleryTasks.php');
+        $code = file_get_contents(self::ROOT . '/src/Support/LegacyParams.php');
 
         $this->assertStringContainsString("['articles', 'content_fields', 'database']", $code);
     }
