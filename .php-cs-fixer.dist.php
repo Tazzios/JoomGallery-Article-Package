@@ -8,7 +8,7 @@
  */
 
 $finder = PhpCsFixer\Finder::create()
-  ->in([__DIR__ . '/src', __DIR__ . '/package'])
+  ->in([__DIR__ . '/src', __DIR__ . '/package', __DIR__ . '/tests/php'])
   ->name('*.php')
   ->ignoreDotFiles(true)
   ->ignoreVCS(true);

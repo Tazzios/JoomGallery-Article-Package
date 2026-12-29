@@ -10,7 +10,7 @@
  *       "Unreleased" section of changelog.md into "v1.0.0 <Month> <Year>".
  *
  *   node tools/release.js build
- *       Builds dist/pkg_joomgarticle-<version>.zip with the three plugins of src/.
+ *       Builds dist/pkg_joomgarticle-<version>.zip with the plugins of src/.
  *
  *   node tools/release.js notes 1.0.0
  *       Prints the release notes for 1.0.0 (its section of changelog.md).
@@ -131,7 +131,7 @@ function releaseNotes(text, version) {
     ...items,
     '',
     '### Installation',
-    `Install **${packageZipName(version)}** via System, Install, Extensions. It contains the JoomGallery editor button, the JoomGallery content plugin and the JoomGallery media form field, needs JoomGallery 4 and enables the three plugins.`,
+    `Install **${packageZipName(version)}** via System, Install, Extensions. It contains the JoomGallery editor button, the JoomGallery content plugin, the JoomGallery media form field and the JoomGallery tasks plugin, needs JoomGallery 4 and enables the plugins.`,
     '',
   ].join('\n');
 }
