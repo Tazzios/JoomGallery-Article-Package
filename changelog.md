@@ -1,3 +1,6 @@
+Unreleased  
+New: Media form field: new plugin setting Image Type "Let the user choose" adds an image type list to the picker, like the editor button; types made in JoomGallery are included  
+
 v1.1.1 December 2026  
 
 Fixed: Content plugin: the default Places and Notify events settings (comma separated in the XML) are now read as lists, so tags are replaced and notifications are sent after a fresh install  

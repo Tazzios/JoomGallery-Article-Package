@@ -11,10 +11,13 @@
 namespace Tazzios\Plugin\System\Joomgallerymediafield\Field;
 
 use Joomla\CMS\Factory;
+use Tazzios\Plugin\System\Joomgallerymediafield\Extension\JoomMediaFormField;
 use Joomla\CMS\Form\Field\MediaField;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Registry\Registry;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') || die;
@@ -91,8 +94,19 @@ class JoommediaField extends MediaField
 
         Text::script('JCLOSE');
         Text::script('PLG_SYSTEM_JOOMMEDIAFORMFIELD_ERROR_IMAGE_NOT_FOUND');
+        Text::script('PLG_SYSTEM_JOOMMEDIAFORMFIELD_FIELD_IMAGETYPE_LABEL');
+        Text::script('PLG_SYSTEM_JOOMMEDIAFORMFIELD_IMAGETYPE_THUMBNAIL');
+        Text::script('PLG_SYSTEM_JOOMMEDIAFORMFIELD_IMAGETYPE_DETAIL');
+        Text::script('PLG_SYSTEM_JOOMMEDIAFORMFIELD_IMAGETYPE_ORIGINAL');
+
+        // With the plugin setting "Let the user choose" the picker shows the image type
+        $plugin = PluginHelper::getPlugin('system', 'joommediaformfield');
+        $choose = $plugin && !empty($plugin->params)
+            && (new Registry($plugin->params))->get('imagetype', 'detail') === 'choose';
 
         $doc->addScriptOptions('plg_system_joommediaformfield', [
+            'chooseType' => $choose,
+            'customTypes' => $choose ? JoomMediaFormField::customTypes() : [],
             'modalUrl'   => Uri::base(true)
                 . '/index.php?option=com_joomgallery&view=images&layout=modal&tmpl=component&required=1&field=joommedia',
             'ajaxUrl'    => Uri::base(true) . '/index.php?option=com_ajax&group=system&plugin=joommediaformfield&format=json',
