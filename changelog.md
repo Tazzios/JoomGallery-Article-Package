@@ -1,7 +1,8 @@
-Unreleased
-
+Unreleased  
+New: Media form field: new plugin setting Image Type "Let the user choose" adds an image type list to the picker, like the editor button; types made in JoomGallery are included  
 Fixed: Content plugin: legacy joomplu: tags are accepted in links and alt texts, also for images that are not allowed to be viewed  
 Fixed: Content plugin: with legacy tags accepted, JoomGallery image URLs with type=thumb, orig or img are converted to the real type  
+
 
 v1.1.1 December 2026  
 

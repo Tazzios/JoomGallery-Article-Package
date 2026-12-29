@@ -39,7 +39,10 @@
       <fieldset name="basic">
         <field
           name="imagetype"
-          type="list"
+          type="sql"
+          query="SELECT typename FROM #__joomgallery_img_types WHERE typename NOT IN ('thumbnail', 'detail', 'original') ORDER BY ordering"
+          key_field="typename"
+          value_field="typename"
           label="PLG_SYSTEM_JOOMMEDIAFORMFIELD_FIELD_IMAGETYPE_LABEL"
           description="PLG_SYSTEM_JOOMMEDIAFORMFIELD_FIELD_IMAGETYPE_DESC"
           default="detail"
@@ -48,6 +51,7 @@
           <option value="detail">PLG_SYSTEM_JOOMMEDIAFORMFIELD_IMAGETYPE_DETAIL</option>
           <option value="original">PLG_SYSTEM_JOOMMEDIAFORMFIELD_IMAGETYPE_ORIGINAL</option>
           <option value="thumbnail">PLG_SYSTEM_JOOMMEDIAFORMFIELD_IMAGETYPE_THUMBNAIL</option>
+          <option value="choose">PLG_SYSTEM_JOOMMEDIAFORMFIELD_IMAGETYPE_CHOOSE</option>
         </field>
       </fieldset>
     </fields>

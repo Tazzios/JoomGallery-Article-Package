@@ -14,6 +14,7 @@ use Joomgallery\Component\Joomgallery\Administrator\Helper\JoomHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Event\Model\PrepareFormEvent;
 use Joomla\CMS\Event\Plugin\AjaxEvent;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -62,6 +63,32 @@ final class JoomMediaFormField extends CMSPlugin implements SubscriberInterface
      * @since  1.0
      */
     private const IMAGETYPES = ['detail', 'original', 'thumbnail'];
+
+    /**
+     * Image types made in JoomGallery besides the built in ones.
+     *
+     * @return  string[]
+     */
+    public static function customTypes(): array
+    {
+        try {
+            $db    = Factory::getContainer()->get('DatabaseDriver');
+            $query = $db->getQuery(true)
+                ->select($db->quoteName('typename'))
+                ->from($db->quoteName('#__joomgallery_img_types'))
+                ->order($db->quoteName('ordering'));
+            $names = $db->setQuery($query)->loadColumn();
+        }
+        catch (\Throwable $e) {
+            return [];
+        }
+
+        // Only names that are safe in a URL and not built in
+        return array_values(array_filter(
+            array_map('strval', $names),
+            static fn (string $n): bool => preg_match('/^[A-Za-z0-9_-]+$/', $n) === 1 && !\in_array($n, self::IMAGETYPES, true)
+        ));
+    }
 
     /**
      * Returns the events this plugin listens to.
@@ -144,9 +171,14 @@ final class JoomMediaFormField extends CMSPlugin implements SubscriberInterface
             throw new \InvalidArgumentException(Text::_('PLG_SYSTEM_JOOMMEDIAFORMFIELD_ERROR_IMAGE_NOT_FOUND'), 404);
         }
 
+        // A fixed type of the plugin setting is forced; "choose" takes the type of the picker
         $type = $this->params->get('imagetype', 'detail');
 
-        if (!\in_array($type, self::IMAGETYPES, true)) {
+        if ($type === 'choose') {
+            $type = $input->post->getString('type', 'detail');
+        }
+
+        if (!\in_array($type, self::IMAGETYPES, true) && !\in_array($type, self::customTypes(), true)) {
             $type = 'detail';
         }
 
