@@ -7,7 +7,7 @@
 	<license>GNU/GPLv3 www.gnu.org/licenses/gpl-3.0.html</license>
 	<authorEmail></authorEmail>
 	<authorUrl>https://github.com/Tazzios</authorUrl>
-	<version>1.1.0</version>
+	<version>1.1.1</version>
 	<description>PLG_TASK_JOOMGALLERYTASKS_XML_DESCRIPTION</description>
 	<namespace path="src">Tazzios\Plugin\Task\JoomGalleryTasks</namespace>
 	<files>
