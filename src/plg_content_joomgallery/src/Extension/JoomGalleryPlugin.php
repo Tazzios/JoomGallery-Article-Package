@@ -455,7 +455,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
         $regex_link = '/href="joomgallery:([0-9]+)([^}"]*)"/';
 
         if ($accept_legacy_tags) {
-            $regex_link = '/href="(?:joomgallery|joomplulink):([0-9]+)([^}"]*)"/';
+            $regex_link = '/href="(?:joomgallery|joomplulink|joomplu):([0-9]+)([^}"]*)"/';
         }
 
         if(preg_match_all($regex_link, $text, $matches, PREG_SET_ORDER))
@@ -494,7 +494,8 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
      */
     function renderBlocked(&$text, $accept_legacy_tags)
     {
-        $scheme = $accept_legacy_tags ? '(?:joomgallery|joomplulink)' : 'joomgallery';
+        $scheme = $accept_legacy_tags ? '(?:joomgallery|joomplulink|joomplu)' : 'joomgallery';
+        $altScheme = $accept_legacy_tags ? '(?:joomgallery|joomplu)' : 'joomgallery';
         $replace = function (array $match): string {
             $image = $this->tagAllowed() ? $this->loadImage((int) $match[1]) : null;
 
@@ -503,13 +504,25 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
 
         $text = preg_replace_callback('/<a\b[^>]*\bhref="' . $scheme . ':([0-9]+)(?![0-9])[^"]*"[^>]*>(?:(?!<\/a>).)*?<img\b(?:(?!<\/a>).)*<\/a>/is', $replace, $text) ?? $text;
         // The editor writes a normal route as href and joomgallery:ID only in the alt of the img
-        $text = preg_replace_callback('/<a\b[^>]*>(?:(?!<\/a>).)*?<img\b[^>]*\balt="joomgallery:([0-9]+)"(?:(?!<\/a>).)*<\/a>/is', $replace, $text) ?? $text;
-        $text = preg_replace_callback('/<img\b[^>]*\balt="joomgallery:([0-9]+)"[^>]*>/i', $replace, $text) ?? $text;
+        $text = preg_replace_callback('/<a\b[^>]*>(?:(?!<\/a>).)*?<img\b[^>]*\balt="' . $altScheme . ':([0-9]+)"(?:(?!<\/a>).)*<\/a>/is', $replace, $text) ?? $text;
+        $text = preg_replace_callback('/<img\b[^>]*\balt="' . $altScheme . ':([0-9]+)"[^>]*>/i', $replace, $text) ?? $text;
+    }
+
+    /**
+     * Legacy tags only: JoomGallery image URLs in img src: short type names (thumb, orig, img, image) become the real type
+     */
+    function renderImageUrls(&$text)
+    {
+        $text = preg_replace_callback('/<img\b[^>]*\bsrc="[^"]*option=com_joomgallery[^"]*"/i', function (array $match): string {
+            return preg_replace_callback('/([?&;])type=([a-z]+)/i', function (array $m): string {
+                return $m[1] . 'type=' . self::normalizeType($m[2], $m[2]);
+            }, $match[0]) ?? $match[0];
+        }, $text) ?? $text;
     }
 
     function renderTitles(&$text, $accept_legacy_tags)
     {
-        $regex_alt  = '/alt="joomgallery:([0-9]+)"/';
+        $regex_alt  = $accept_legacy_tags ? '/alt="(?:joomgallery|joomplu):([0-9]+)"/' : '/alt="joomgallery:([0-9]+)"/';
 
         if (preg_match_all($regex_alt, $text, $matches, PREG_SET_ORDER))
         {
@@ -981,6 +994,9 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
             $this->renderCat($article->text, $legacy_tags);
             $this->renderBlocked($article->text, $legacy_tags);
             $this->renderTitles($article->text, $legacy_tags);
+            if ($legacy_tags) {
+                $this->renderImageUrls($article->text);
+            }
             $this->renderLinks($article->text, $legacy_tags);
         }
         finally {
