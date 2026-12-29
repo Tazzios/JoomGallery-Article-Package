@@ -994,6 +994,7 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
             $this->renderCat($article->text, $legacy_tags);
             $this->renderBlocked($article->text, $legacy_tags);
             $this->renderTitles($article->text, $legacy_tags);
+
             if ($legacy_tags) {
                 $this->renderImageUrls($article->text);
             }
