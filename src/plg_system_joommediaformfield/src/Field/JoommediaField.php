@@ -11,13 +11,13 @@
 namespace Tazzios\Plugin\System\Joomgallerymediafield\Field;
 
 use Joomla\CMS\Factory;
-use Tazzios\Plugin\System\Joomgallerymediafield\Extension\JoomMediaFormField;
 use Joomla\CMS\Form\Field\MediaField;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Registry\Registry;
+use Tazzios\Plugin\System\Joomgallerymediafield\Extension\JoomMediaFormField;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') || die;

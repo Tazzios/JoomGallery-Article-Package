@@ -12,9 +12,9 @@ namespace Tazzios\Plugin\System\Joomgallerymediafield\Extension;
 
 use Joomgallery\Component\Joomgallery\Administrator\Helper\JoomHelper;
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Event\Model\PrepareFormEvent;
 use Joomla\CMS\Event\Plugin\AjaxEvent;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -78,7 +78,8 @@ final class JoomMediaFormField extends CMSPlugin implements SubscriberInterface
                 ->from($db->quoteName('#__joomgallery_img_types'))
                 ->order($db->quoteName('ordering'));
             $names = $db->setQuery($query)->loadColumn();
-        } catch (\Throwable $e) {
+        }
+        catch (\Throwable $e) {
             return [];
         }
 
