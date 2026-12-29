@@ -46,7 +46,7 @@ final class LinkConverterTest extends TestCase
     {
         [$out, $count] = $this->converter()->convert('<p><img class="a" src="' . self::PATH . '" alt="x"></p>', 'path2id', 'tag');
 
-        $this->assertSame('<p>{joomgallery:1 type=detail}</p>', $out);
+        $this->assertSame('<p>{joomgallery:1 type=detail class=a}</p>', $out, 'the class is kept, the alt text is not');
         $this->assertSame(1, $count);
     }
 
@@ -248,7 +248,9 @@ final class LinkConverterTest extends TestCase
             '<img src="' . self::PATH . '" width="50%">'                             => '{joomgallery:1 type=detail width=50%}',
             '<img src="' . self::PATH . '" style="float:left; width: 120px;height:80px">' => '{joomgallery:1 type=detail width=120 height=80}',
             '<img src="' . self::PATH . '" width="10em" height="abc">'               => '{joomgallery:1 type=detail}',
-            '<img src="' . self::PATH . '" alt="x" class="a">'                       => '{joomgallery:1 type=detail}',
+            '<img src="' . self::PATH . '" alt="x" class="a">'                       => '{joomgallery:1 type=detail class=a}',
+            '<img src="' . self::PATH . '" class=" float-start  rounded float-start col-md:6 " width="10">' => '{joomgallery:1 type=detail width=10 class=float-start,rounded,col-md6}',
+            '<img src="' . self::PATH . '" class="$%">'                                  => '{joomgallery:1 type=detail}',
         ];
 
         foreach ($cases as $in => $expected) {
@@ -428,5 +430,12 @@ final class LinkConverterTest extends TestCase
         [$out] = $this->converter()->withImageLinks('page')->convert('<a href="https://www.example.com/' . self::PATH . '">a</a> <a href="images/joomgallery/details/categorie1/none.jpg">b</a>', 'path2id', 'url');
 
         $this->assertSame('<a href="index.php?option=com_joomgallery&amp;view=image&amp;id=1">a</a> <a href="images/joomgallery/details/categorie1/none.jpg">b</a>', $out);
+    }
+
+    public function testAClassOfATagComesBackOnTheImg(): void
+    {
+        [$out] = $this->converter()->convert('{joomgallery:1 type=thumbnail width=100 class=border,shadow,bad!name}', 'id2path', 'auto', 'html');
+
+        $this->assertSame('<img src="images/joomgallery/thumbnails/categorie1/cats-2_2_20261209.jpg" alt="cats-2_2_20261209" class="border shadow badname" width="100">', $out);
     }
 }

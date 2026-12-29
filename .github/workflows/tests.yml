@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y libxml2-utils
-      - run: xmllint --noout pkg_joomgarticle.xml src/*/*.xml updates.xml changelog.xml
+      - run: xmllint --noout pkg_joomgarticle.xml src/*/*.xml src/*/forms/*.xml updates.xml changelog.xml
       - name: Every plugin of the package exists in src/
         run: |
           for z in $(xmllint --xpath '//files/file/text()' pkg_joomgarticle.xml); do
@@ -64,6 +64,8 @@ jobs:
           coverage: none
       - run: composer install --prefer-dist --no-ansi --no-interaction --no-progress
       - run: vendor/bin/phpunit
+      - name: Round trip test (Link conversion, path to ID and back)
+        run: vendor/bin/phpunit --testdox --filter RoundTripTest
 
   javascript:
     name: Release script
