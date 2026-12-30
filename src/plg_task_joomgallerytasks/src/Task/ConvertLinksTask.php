@@ -45,7 +45,7 @@ final class ConvertLinksTask
 
         $result = [
             'ok' => true, 'error' => '', 'columns' => 0, 'skipped' => [], 'rows' => 0, 'changed_rows' => 0,
-            'changed_columns' => 0, 'links' => 0, 'skipped_tag' => 0, 'category_tags' => 0, 'unknown_tags' => 0, 'options_not_kept' => 0, 'per_column' => [],
+            'changed_columns' => 0, 'links' => 0, 'skipped_tag' => 0, 'category_tags' => 0, 'unknown_tags' => 0, 'options_not_kept' => 0, 'jg3_unsupported' => 0, 'per_column' => [],
             'report' => ['rows' => [], 'total' => 0],
         ];
         $reportMax = $options['dry_run'] ? max(0, (int) ($options['report_max'] ?? 0)) : PHP_INT_MAX; // a run that writes lists every change (the undo SQL)
@@ -104,10 +104,11 @@ final class ConvertLinksTask
                 // Undo: the old value back, found by the new value where the key is not unique
                 $undo   = SqlBuilder::update($column->table, $prefix, $column->column, (string) $text, $column->keys, $parts, $hash === null ? null : md5($new));
 
-                self::addReportRow($result, $reportMax, $column->table, $column->column, (string) $key, $options['dry_run'] ? 'would_change' : 'changed', $notes['options_not_kept'] > 0 ? 'options_not_kept' : '', ...[...array_map(static fn (string $part): string => str_replace('\\/', '/', $part), Excerpt::changed((string) $text, $new)), $sql, $undo]);
+                self::addReportRow($result, $reportMax, $column->table, $column->column, (string) $key, $options['dry_run'] ? 'would_change' : 'changed', $notes['options_not_kept'] > 0 ? 'options_not_kept' : ($notes['jg3_unsupported'] > 0 ? 'jg3_option_unsupported' : ''), ...[...array_map(static fn (string $part): string => str_replace('\\/', '/', $part), Excerpt::changed((string) $text, $new)), $sql, $undo]);
 
                 $stat['changed']++;
                 $result['options_not_kept'] += $notes['options_not_kept'];
+                $result['jg3_unsupported'] += $notes['jg3_unsupported'];
                 $stat['links'] += $count;
 
                 if (\count($stat['samples']) < self::MAX_SAMPLES) {

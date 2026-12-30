@@ -295,7 +295,7 @@ final class JoomGalleryTasks extends CMSPlugin implements SubscriberInterface
                 $totals[$t('REPORT_SUM_SKIPPED_TAG')] = $result['skipped_tag'];
             }
 
-            foreach (['category_tags' => 'REPORT_SUM_CATEGORY_TAGS', 'unknown_tags' => 'REPORT_SUM_UNKNOWN_TAGS', 'options_not_kept' => 'REPORT_SUM_OPTIONS_NOT_KEPT'] as $key => $label) {
+            foreach (['category_tags' => 'REPORT_SUM_CATEGORY_TAGS', 'unknown_tags' => 'REPORT_SUM_UNKNOWN_TAGS', 'options_not_kept' => 'REPORT_SUM_OPTIONS_NOT_KEPT', 'jg3_unsupported' => 'REPORT_SUM_JG3_UNSUPPORTED'] as $key => $label) {
                 if ($result[$key]) {
                     $totals[$t($label)] = $result[$key];
                 }

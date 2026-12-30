@@ -35,6 +35,18 @@ final class ConvertLinksTaskTest extends TestCase
         $this->assertSame(self::PATH, $source->data['#__content.introtext']['1']);
     }
 
+    public function testJoomGallery3OptionsWithoutAnEquivalentAreReported(): void
+    {
+        $source = new FakeContentSource(['#__content.introtext' => ['1' => '{joomplu:1 type=thumb|adjust=1}', '2' => '{joomplu:1}']]);
+
+        $result = (new ConvertLinksTask($source, Gallery::store()))->run($this->options(['transformation' => 'jg3tojg4', 'report_max' => 100]));
+
+        $this->assertSame(2, $result['changed_rows']);
+        $this->assertSame(1, $result['jg3_unsupported']);
+        $reasons = array_column($result['report']['rows'] ?? [], 'reason');
+        $this->assertContains('jg3_option_unsupported', $reasons);
+    }
+
     public function testRealRunChangesTheText(): void
     {
         $source = new FakeContentSource(['#__content.introtext' => ['1' => self::PATH]]);
