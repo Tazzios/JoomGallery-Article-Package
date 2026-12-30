@@ -1,4 +1,8 @@
 Unreleased  
+Fixed: Tasks plugin: JoomGallery 3 to 4 keeps a link to a category a category link (view=category) and keeps type=thumbnail or original in links  
+Fixed: Content plugin: a link with type=thumbnail or original (joomgallery:12 type=original) goes to that image file instead of the home page  
+New: Tasks plugin: JoomGallery 3 options without an equivalent (adjust) are counted in the report  
+New: Content plugin: with legacy tags accepted, catlink=1 links to the category of the image  
 Changed: Tasks plugin: Link conversion keeps the class of an image in the tag (class=a,b) and puts it back on the img  
 New: Scheduled tasks plugin: Link conversion and Unpublish unused images  
 Fixed: Tasks plugin: Link conversion also converts joomplu:12 in links and alt texts  

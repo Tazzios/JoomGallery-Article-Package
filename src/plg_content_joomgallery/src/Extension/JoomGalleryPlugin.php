@@ -371,6 +371,14 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
     }
 
     /**
+     * A flag option: set without a value or with a value other than 0, no, false or off.
+     */
+    public static function isOn(string $value): bool
+    {
+        return !\in_array(strtolower(trim($value)), ['', '0', 'no', 'false', 'off'], true);
+    }
+
+    /**
      * Parses tag options. Options may be separated by '|' and/or spaces,
      * e.g. 'type=thumbnail align=right' or 'type=thumbnail|align=right'.
      * A bare word (e.g. 'caption', 'nolink') becomes a flag with value '1'.
@@ -472,7 +480,25 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                     }
 
                     if (($opts['view'] ?? '') == 'category') $type = 'category';
-                    $output = 'href="'.htmlspecialchars((string) JoomHelper::getViewRoute($type, $match[1]), ENT_QUOTES, 'UTF-8').'"';
+                    $id = $match[1];
+
+                    // JoomGallery 3 only (legacy tags): catlink=1 links to the category of the image
+                    if ($accept_legacy_tags && self::isOn($opts['catlink'] ?? '0') && $type !== 'category') {
+                        $linked = $this->loadImage((int) $match[1]);
+
+                        if ($linked && !empty($linked->catid)) {
+                            $type = 'category';
+                            $id   = $linked->catid;
+                        }
+                    }
+
+                    // type=thumbnail or original (or a type made in JoomGallery): the link goes to that image file, as in JoomGallery 3.
+                    // There is no view with the name of the type, so a route would end on the home page.
+                    $target = ($type !== 'image' && $type !== 'category')
+                        ? JoomHelper::getImg($id, $type)
+                        : JoomHelper::getViewRoute($type, $id);
+
+                    $output = 'href="'.htmlspecialchars((string) $target, ENT_QUOTES, 'UTF-8').'"';
                 $text = str_replace($match[0], $output, $text);
             }
         }
@@ -589,11 +615,14 @@ class JoomGalleryPlugin extends CMSPlugin implements SubscriberInterface
                         }
 
                     $imageurl = JoomHelper::getImg($match[1], $type);
-                    // TODO: add catlink if requested
+                    // JoomGallery 3 only (legacy tags): catlink=1 links to the category of the image
+                    $linkroute = ($accept_legacy_tags && self::isOn($opts['catlink'] ?? '0') && !empty($image->catid))
+                        ? JoomHelper::getViewRoute('category', $image->catid)
+                        : JoomHelper::getViewRoute('image', $match[1]);
                     // NB: joom-image has width:100% which prevents floating; check other classes?
                     $output = "<figure class=\"figure $figclass\">\n";
 
-                    if ($linked) $output .= '<a href="'.htmlspecialchars((string) JoomHelper::getViewRoute('image', $match[1]), ENT_QUOTES, 'UTF-8').'">';
+                    if ($linked) $output .= '<a href="'.htmlspecialchars((string) $linkroute, ENT_QUOTES, 'UTF-8').'">';
                     $output .= '<img src="'.htmlspecialchars((string) $imageurl, ENT_QUOTES, 'UTF-8').'" class="figure-img img-fluid rounded'.self::extraClasses($opts).'"'.self::sizeStyle($opts).' alt="'.self::safeText((string) $image->title).'">'."\n";
 
                     if ($linked) $output .= '</a>';

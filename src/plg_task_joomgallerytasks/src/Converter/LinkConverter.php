@@ -53,7 +53,7 @@ final class LinkConverter
     public const TAG     = 'tag';
 
     /** What happened that is not a conversion, per convert() call; see notes(). */
-    private array $notes = ['category_tags' => [], 'unknown' => [], 'options_not_kept' => 0];
+    private array $notes = ['category_tags' => [], 'unknown' => [], 'options_not_kept' => 0, 'jg3_unsupported' => 0];
 
     private string $linkMode = self::LINKS_KEEP;
 
@@ -84,12 +84,12 @@ final class LinkConverter
      * What the last conversions left alone or lost, then cleared: the category tags (no path possible), the tags of an
      * image that does not exist, and the number of tags with options that an <img> cannot hold.
      *
-     * @return  array{category_tags: string[], unknown: string[], options_not_kept: int}
+     * @return  array{category_tags: string[], unknown: string[], options_not_kept: int, jg3_unsupported: int}
      */
     public function notes(): array
     {
         $notes       = $this->notes;
-        $this->notes = ['category_tags' => [], 'unknown' => [], 'options_not_kept' => 0];
+        $this->notes = ['category_tags' => [], 'unknown' => [], 'options_not_kept' => 0, 'jg3_unsupported' => 0];
 
         return $notes;
     }
@@ -183,24 +183,23 @@ final class LinkConverter
         // {joomplu:12 type=thumb ...} and {joomplucat:3 ...}
         $text = preg_replace_callback('~\{(joomplucat|joomplu):(\d[^}]*)\}~i', function (array $m) use (&$count): string {
             $count++;
+            $this->notes['jg3_unsupported'] += preg_match_all('~(?<=[\s|])adjust=~i', $m[2]);
             $name = strtolower($m[1]) === 'joomplucat' ? 'joomgallerycat' : 'joomgallery';
             $rest = preg_replace_callback('~(?<=[\s|])type=([A-Za-z]+)~', static fn (array $t): string => 'type=' . (self::JG3_TYPES[strtolower($t[1])] ?? $t[1]), $m[2]);
 
             return '{' . $name . ':' . $rest . '}';
         }, $text);
 
-        // <a href="joomplulink:12 ..."> and <a href="joomplu:12 ...">
-        $text = preg_replace_callback('~\bjoomplulink:(\d+)(?:\s+view=\w+)?~i', function (array $m) use (&$count): string {
+        // <a href="joomplulink:12 ..."> and <a href="joomplu:12 type=orig|catlink=1">
+        $link = function (string $prefix, string $id, string $rest) use (&$count): string {
             $count++;
+            [$name, $options, $unsupported] = $this->legacyLinkOptions($rest);
+            $this->notes['jg3_unsupported'] += $unsupported;
 
-            return 'joomgallery:' . $m[1];
-        }, $text);
-        $text = preg_replace_callback('~(href=["\'])joomplu:(\d+)(?:\s+(?:view|type)=\w+)?~i', function (array $m) use (&$count): string {
-            $count++;
-
-            return $m[1] . 'joomgallery:' . $m[2];
-        }, $text);
-
+            return $prefix . $name . ':' . $id . $options;
+        };
+        $text = preg_replace_callback('~\bjoomplulink:(\d+)([^"\'<>}]*)~i', static fn (array $m): string => $link('', $m[1], $m[2]), $text);
+        $text = preg_replace_callback('~(href=["\'])joomplu:(\d+)([^"\'<>}]*)~i', static fn (array $m): string => $link($m[1], $m[2], $m[3]), $text);
         // <img alt="joomplu:12">
         $text = preg_replace_callback('~(alt=["\'])joomplu:(\d+)~i', function (array $m) use (&$count): string {
             $count++;
@@ -265,6 +264,48 @@ final class LinkConverter
 
             return 'index.php?' . implode($amp, array_map(static fn ($k, $v): string => $k . '=' . $v, array_keys($ordered), $ordered));
         }, $text), $count, 0];
+    }
+
+    /**
+     * The options of a JoomGallery 3 link (joomplulink:12 view=category, joomplu:12 type=orig|catlink=1) for JoomGallery 4:
+     * view=category becomes a category link, the type stays when it is thumbnail or original (the detail page is the default),
+     * the other options stay (catlink is read by the content plugin when it accepts legacy tags).
+     * adjust has no equivalent in JoomGallery 4: it stays and is counted in notes() as jg3_unsupported.
+     *
+     * @return  array{0: string, 1: string, 2: int} Link name (joomgallery or joomgallerycat), the options with a space in front, options without equivalent.
+     */
+    private function legacyLinkOptions(string $rest): array
+    {
+        $category = false;
+        $unsupported = 0;
+        $keep        = [];
+
+        foreach (preg_split('~[|\s]+~', trim($rest), -1, PREG_SPLIT_NO_EMPTY) as $option) {
+            [$key, $value] = array_pad(explode('=', $option, 2), 2, '');
+            $key   = strtolower($key);
+            $value = strtolower($value);
+
+            if ($key === 'view') {
+                $category = $category || $value === 'category';
+            }
+            elseif ($key === 'type') {
+                $type = self::JG3_TYPES[$value] ?? null;
+
+                if ($type === 'thumbnail' || $type === 'original') {
+                    $keep[] = 'type=' . $type;
+                }
+            }
+            else {
+                $unsupported += $key === 'adjust' ? 1 : 0;
+                $keep[]       = $option;
+            }
+        }
+
+        if ($category) {
+            return ['joomgallerycat', '', $unsupported];
+        }
+
+        return ['joomgallery', $keep ? ' ' . implode(' ', $keep) : '', $unsupported];
     }
 
     private function convertJson(string $text, string $transformation, string $target): array
